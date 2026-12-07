@@ -1,8 +1,8 @@
 # Mid-Density Structural Barriers and a Reproducible Full Order-9 Flag Algebra Benchmark for Erdős Problem #23
 
 **Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [`0009-0000-3310-5528`](https://orcid.org/0009-0000-3310-5528))  
-**Preprint:** [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex))  
-**Repository:** `https://github.com/xccElephant/erdos23-barriers-order9` *(Zenodo DataCite DOI and Hexagon preprint links to be added upon release)*
+**Preprint:** [`aiXiv:2612.02564`](https://aixiv.online/abs/2612.02564) · [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex))  
+**Repository:** `https://github.com/xccElephant/erdos23-barriers-order9` *(Release [`v1.0.0`](https://github.com/xccElephant/erdos23-barriers-order9/releases/tag/v1.0.0); Zenodo DataCite DOI and Hexagon preprint links to be added upon release)*
 
 ---
 
