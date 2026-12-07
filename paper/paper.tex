@@ -1,0 +1,733 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[top=0.95in,bottom=0.95in,left=1in,right=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{stmaryrd}
+\SetSymbolFont{stmry}{bold}{U}{stmry}{m}{n}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Mid-Density Structural Barriers and a Reproducible Full Order-9 Flag Algebra Benchmark for Erdos Problem No. 23},
+  pdfauthor={Chucheng Xiang}
+]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\G}{\mathcal{G}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\MaxCut}{\operatorname{MaxCut}}
+\newcommand{\srg}{\operatorname{srg}}
+\newcommand{\mono}{\operatorname{mono}}
+\newcommand{\avg}[2]{\llbracket #1 \rrbracket_{#2}}
+
+\title{\bfseries Mid-Density Structural Barriers and a Reproducible Full Order-$9$ Flag Algebra Benchmark for Erd\H{o}s Problem~\#23}
+
+\author{Chucheng Xiang\thanks{Email: \texttt{xcc2020@mail.ustc.edu.cn}. ORCID: \href{https://orcid.org/0009-0000-3310-5528}{\texttt{0009-0000-3310-5528}}. Companion code, barrier verifiers, exact rational order-$7$ certificates, and reproducible order-$9$ benchmark scripts: \url{https://github.com/xccElephant/erdos23-barriers-order9}.}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Erd\H{o}s Problem~\#23 (1975) conjectures that every triangle-free graph $G$ on $n$ vertices can be made bipartite by deleting at most $n^2/25$ edges, i.e., $D_2(G) \le 1/25 = 0.04$, with equality achieved asymptotically by balanced blow-ups of the $5$-cycle $C_5$. Previous work has left an unclosed mid-density band $d = 2|E(G)|/n^2 \in (0.2486, 0.3197)$. We explicitly note at the outset that this paper does \emph{not} prove the $n^2/25$ conjecture and does \emph{not} improve upon the $n^2/23.5$ upper bound claimed in the EuroComb~2021 extended abstract of Balogh, Clemen, and Lidick\'y (\texttt{arXiv:2103.14179}); rather, we establish exact structural barriers across $(0.2486, 0.3197)$ and provide the first open, clean-room, fully reproducible Full Order-$9$ Flag Algebra benchmark.
+
+Our contributions are twofold. First, we prove and zero-tolerance machine-verify \textbf{six non-Flag-Algebra barrier theorems} showing that every standard global proof paradigm fails provably on $(0.2486, 0.3197)$: (1) monochromatic neighborhood and maximum-independent-set oracles, (2) opposite-side edge-neighborhood oracles, (3) $k$-flip local Max-Cut optimality for $k \le 3$, (4) spectral and $\Aut(G)$-equivariant Goemans--Williamson hyperplane rounding, (5) triangle-free trace-identity spectral ceilings, and (6) minimum-degree ($\delta > n/3$), chromatic, and smooth-envelope deletion induction. Remarkably, a single $16$-vertex graph inside the band---the Clebsch graph $\srg(16, 5, 0, 2)$ ($d = 5/16 = 0.3125$, exact $D_2 = 1/32$)---simultaneously refutes four independent paradigms, while the trace ceiling $h(d) = \frac{d(1-2d)}{4(1-d)}$ peaks at $h(1 - 1/\sqrt{2}) = \frac{3 - 2\sqrt{2}}{4} \approx 0.042893 > 0.04$ across $(0.225969, 0.354031) \supset (0.2486, 0.3197)$. As a positive counterpart, we derive a \textbf{sharpened inductive edge-neighborhood $p(C_4)$ bound} $p(C_4) \le 3d\big(d^2 - 4c^* d(1-d)\big)$ for any regular global counterexample, strictly tightening the classical Erd\H{o}s--Faudree--Pach--Spencer threshold across the entire open band.
+
+Second, we construct and solve the \textbf{Full Order-$9$ triangle-free Flag Algebra SDP} ($|\G_9| = 1{,}897$ graphs, all $125$ SOS types $k \in \{1, 3, 5, 7\}$, all $172$ local-cut root types $k \le 7$) using an \textbf{orbit-local sparse exact Wedderburn reduction} that preserves minimal irreducible block dimensions ($443$ PSD blocks, $\max d = 133$, $\sum d^2 = 245{,}470$) while compressing SDPA nonzeros $53\times$ from $112.3\text{M}$ ($3.69\,\text{GB}$) to $2{,}135{,}508$ ($68.1\,\text{MB}$). This locks the exact Full Order-$9$ single-root local-cut optimum into $(0.043536, 0.043645]$ (certified global bound $D_2(G)/n^2 \le 0.043645 = n^2/22.912$, verified with zero violations across $23$ concrete triangle-free graphons), exposing sharp sublinear diminishing returns across Orders $6 \to 7 \to 8 \to 9$. We also archive three compact \textbf{zero-float exact rational Order-$7$ $LDL^T$ certificates} (global $10/219$ and two tails at $1/25$), verifiable in under $0.5$ seconds using only the Python~3 standard library.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} 05C35, 05C50, 90C22, 90C27.\\
+\noindent\textbf{Keywords:} Erd\H{o}s Problem~\#23, triangle-free graphs, Max-Cut, bipartization, Clebsch graph, flag algebras, Wedderburn reduction, exact rational certificates.
+
+\section{Introduction, Scope, and Summary of Results}
+\label{sec:intro}
+
+For a finite simple graph $G = (V, E)$ on $n = |V|$ vertices, let $e(G) = |E|$, let $d(G) := 2e(G)/n^2$ denote its edge density (in the blow-up / graphon normalization), and let
+\begin{equation}
+\label{eq:D2-def}
+D_2(G) := \frac{e(G) - \MaxCut(G)}{n^2} = \min_{V = A \sqcup B} \frac{e(A) + e(B)}{n^2}
+\end{equation}
+denote the minimum fraction of $n^2$ edges whose deletion makes $G$ bipartite. Passing to the limit of blow-ups, for any symmetric measurable graphon $W \colon [0,1]^2 \to [0,1]$ we write
+\begin{align*}
+d(W) &:= \int_{[0,1]^2} W(x,y)\,dx\,dy, \\
+d_{\mono}(W) &:= \inf_{A \subseteq [0,1]} \left(\int_{A \times A} W + \int_{A^c \times A^c} W\right),
+\qquad D_2(W) := \frac{1}{2}\,d_{\mono}(W).
+\end{align*}
+Notice that for the uniform step-function blow-up $W_G$ of a finite graph $G$, $d(W_G) = 2e(G)/n^2$ and $D_2(W_G) = D_2(G)$ identically.
+
+In 1975, Erd\H{o}s~\cite{Erdos1975} posed the following conjecture, now listed as Erd\H{o}s Problem~\#23:
+\begin{quote}
+\emph{Every triangle-free graph $G$ on $n$ vertices satisfies $D_2(G) \le \frac{1}{25} = 0.04$ (that is, $G$ can be made bipartite by deleting at most $n^2/25$ edges).}
+\end{quote}
+Balanced blow-ups of the $5$-cycle $C_5$ (equivalently the step graphon $W_{C_5}$ with $5$ equal parts) have $d(W_{C_5}) = 2/5 = 0.40$ and $D_2(W_{C_5}) = 1/25 = 0.04$, showing that $1/25$ would be best possible.
+
+Over the past four decades, global and density-restricted bounds have progressed substantially:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item Erd\H{o}s, Faudree, Pach, and Spencer~\cite{EFPS1988} (1988) proved $D_2(G) \le 1/18$ globally, established the degree-variance identity $D_2(G) \le \frac{d}{2} - d^2 - \Var(\deg)$, and verified $D_2(G) \le 1/25$ for dense graphs ($d \ge 0.40$) and sparse graphs ($d \le 0.16$).
+  \item Sudakov~\cite{Sudakov2007} (2007) extended $D_2(G) \le 1/25$ down to high-density graphs via structural analysis, and Norin and Yepremyan~\cite{NorinYepremyan2017} (2017) proved the conjecture for $d \ge 0.395$ (see also Hatami, Hladk\'y, Kr\'al', Norine, and Razborov~\cite{HHKNR2013} for the related pentagonal-subdivision / homomorphism structure).
+  \item Balogh, Clemen, and Lidick\'y~\cite{BCL2021} (EuroComb 2021, \texttt{arXiv:2103.14179}) reported via Flag Algebras a global upper bound of $D_2(G) \le n^2/23.5 \approx 0.042553\,n^2$ and stated that $D_2(G) \le n^2/25$ holds whenever $d \le 0.2486$ or $d \ge 0.3197$, leaving the open mid-density band
+  \begin{equation}
+  \label{eq:open-band}
+  d \in (0.2486,\; 0.3197).
+  \end{equation}
+\end{itemize}
+
+\begin{remark}[Objective audit of the literature baseline]
+\label{rem:bcl-audit}
+An independent check of~\cite{BCL2021} (EuroComb~2021, \texttt{arXiv:2103.14179}) confirms that it is a $6$-page conference extended abstract with no subsequent journal version, no published SDP certificate files, and an archived code URL (\nolinkurl{lidicky.name/pub/maxcut/}) that currently returns HTTP~\texttt{404}. This observation is purely factual and does not claim any mathematical error in~\cite{BCL2021}; rather, it motivates building an open, clean-room, independently verifiable computational benchmark alongside rigorous structural barrier theorems.
+\end{remark}
+
+\subsection{Explicit Scope and Non-Claims}
+
+To prevent any misinterpretation, we state explicitly what this work does \emph{not} achieve and what it \emph{does} establish:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{What we do not prove:} We do \emph{not} prove Erd\H{o}s's $n^2/25$ conjecture, we do \emph{not} close any new positive-measure subinterval of $(0.2486, 0.3197)$ at $0.04$, and our open Full Order-$9$ single-root local-cut bound $0.043645$ ($n^2/22.912$) does \emph{not} beat the $n^2/23.5$ ($0.042553$) bound claimed in~\cite{BCL2021}.
+  \item \textbf{Pillar I (Six exact non-Flag-Algebra barrier theorems + sharpened $p(C_4)$ bound):} In Section~\ref{sec:barriers}, we prove and zero-tolerance machine-verify six exact obstruction theorems (Theorems~\ref{thm:b1}--\ref{thm:b6}) ruling out every standard non-Flag-Algebra global proof paradigm on $(0.2486, 0.3197)$, with the single $16$-vertex Clebsch graph $\srg(16, 5, 0, 2)$ simultaneously refuting four distinct approaches. In Section~\ref{sec:positive}, we prove an inductive subset-deletion inequality for any global maximizer $W^*$ that yields a sharpened edge-neighborhood $p(C_4)$ ceiling (Theorem~\ref{thm:c4-cap}), strictly improving the EFPS edge-cut $p(C_4)$ bound throughout $(0.2486, 0.3197)$.
+  \item \textbf{Pillar II (Open reproducible Full Order-$9$ Flag Algebra benchmark + exact rational Order-$7$ certificates):} In Sections~\ref{sec:wedderburn} and~\ref{sec:results}, we present a clean-room C++/Python Flag Algebra pipeline spanning Orders $6$--$9$, featuring a $53\times$ orbit-local sparse exact Wedderburn reduction (Proposition~\ref{prop:orbit-wedderburn}). We solve the Full Order-$9$ single-root local-cut SDP ($1{,}897$ graphs, all $125$ SOS types, all $172$ root cut types $k \le 7$), bracketing its exact global optimum to $(0.043536, 0.043645]$ (certified global bound $0.043645 = n^2/22.912$), and documenting sharp sublinear diminishing returns across Orders $6 \to 7 \to 8 \to 9$. At Order~$7$, we additionally construct three compact zero-float exact rational $LDL^T$ certificates (global $10/219$ and two tails at $1/25$) verified in under $0.5\,\mathrm{s}$ by pure Python standard-library rational arithmetic.
+\end{enumerate}
+
+\section{The Clebsch Graph and the Adversarial Mid-Density Suite}
+\label{sec:clebsch-suite}
+
+To map the landscape inside $d \in (0.2486, 0.3197)$, we assembled an adversarial benchmark suite of more than $55$ concrete triangle-free graphs and graphons: exhaustive triangle-free circulants $C_n(S)$ for $n \le 25$ (exact Max-Cut up to $n = 23$), multi-start adversarial local searches maximizing $D_2(G)$ on $n \in [13, 30]$ with continuous vertex-weight blow-up optimization, five exact Ramsey $R(3,6)-1$ graphs ($n = 17$, $\alpha = 5$, $e \in \{41, 42\}$), the Clebsch, Petersen, Gr\"otzsch, Kalbfleisch $C_{13}(1,5)$, Mycielski $M_5$ ($n=23, \chi=5$), Andr\'asfai, Gewirtz ($\srg(56,10,0,2)$), $M_{22}$ ($\srg(77,16,0,4)$), and Higman--Sims ($\srg(100,22,0,6)$) graphs, as well as triangle-free sphere graphons $G(S^k, 1/2)$ ($x \sim y \iff \langle x, y\rangle < -1/2$) and equator-weighted interpolations.
+
+Across this entire suite, every real triangle-free graph and graphon inside $(0.2486, 0.3197)$ satisfies $D_2 \le 8/225 \approx 0.035556 \ll 0.040000$, with a margin of at least $0.00444$ below $1/25$. Key representatives are summarized in Table~\ref{tab:adv-suite}.
+
+\begin{table}[htbp]
+\centering
+\caption{Selected extremal real triangle-free benchmarks across $d \in (0.22, 0.32)$ (exact Max-Cut values verified by exhaustive enumeration; GW SDP and GW rounding computed on the corresponding graphs).}
+\label{tab:adv-suite}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccccccc@{}}
+\toprule
+Graph / Graphon & $n$ & $d = 2e/n^2$ & True $D_2$ & $\alpha/n$ & $\chi$ & $\lambda_{\min}/(dn)$ & Hoff.\ LB & GW SDP & GW Round \\
+\midrule
+\texttt{AdvSearch\_n15} (max) & $15$ & $0.31111$ & $\mathbf{0.035556}$ ($\frac{8}{225}$) & $0.333$ & $4$ & $-0.7638$ & $0.01837$ & $0.02428$ & $0.03948$ \\
+Kalbfleisch $C_{13}(1,5)$ & $13$ & $0.30769$ & $\mathbf{0.035503}$ ($\frac{6}{169}$) & $0.308$ & $4$ & $-0.6628$ & $0.02594$ & $0.02594$ & $\mathbf{0.04052}$ \\
+\texttt{AdvSearch\_n13} & $13$ & $0.31953$ & $\mathbf{0.035503}$ ($\frac{6}{169}$) & $0.385$ & $3$ & $-0.7951$ & $0.01637$ & $0.02176$ & $0.03698$ \\
+\texttt{Circ\_C21(3,4,5)} & $21$ & $0.28571$ & $0.034014$ ($\frac{15}{441}$) & $0.286$ & $4$ & $-0.6748$ & $0.02323$ & $0.02323$ & $0.03401$ \\
+\textbf{Clebsch $\srg(16,5,0,2)$} & $16$ & $0.31250$ & $0.031250$ ($\frac{1}{32}$) & $0.313$ & $4$ & $\mathbf{-0.6000}$ & $0.03125$ & $0.03125$ & $\mathbf{0.04535}$ \\
+Mycielski $M_5$ & $23$ & $0.26843$ & $0.030246$ & --- & $\mathbf{5}$ & $-0.7187$ & $0.01888$ & $0.02255$ & $0.03589$ \\
+Petersen $\srg(10,3,0,1)$ & $10$ & $0.30000$ & $0.030000$ ($\frac{3}{100}$) & $0.400$ & $3$ & $-0.6667$ & $0.02500$ & $0.02500$ & $\mathbf{0.04016}$ \\
+\texttt{Ramsey36\_t1} ($R(3,6){-}1$) & $17$ & $0.29066$ & $0.027682$ ($\frac{8}{289}$) & $0.294$ & $4$ & --- & --- & --- & $0.03434$ \\
+Higman--Sims (lower tail) & $100$ & $0.22000$ & $0.035000$ & $0.220$ & $6$ & $-0.3636$ & $0.03500$ & $0.03500$ & $\mathbf{0.04168}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+One single $16$-vertex graph from Table~\ref{tab:adv-suite}, the \emph{Clebsch graph} (folded $5$-cube), plays a central role in our barrier proofs. Let its vertex set be $\Ftwo^4$ (identified with integers $0, \dots, 15$ via binary expansion) and let two vertices $x, y \in \Ftwo^4$ be adjacent if and only if the Hamming weight of $x \oplus y$ belongs to $\{1, 4\}$, i.e., $x \oplus y \in S := \{1, 2, 4, 8, 15\}$.
+
+\begin{lemma}[Algebraic, spectral, and symmetry invariants of the Clebsch graph]
+\label{lem:clebsch-props}
+Let $G_{\mathrm{Cl}} = (\Ftwo^4, E)$ be the Clebsch graph with adjacency matrix $A \in \{0,1\}^{16 \times 16}$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item $G_{\mathrm{Cl}}$ is triangle-free, $5$-regular ($e = 40$, $d = 5/16 = 0.3125 \in (0.2486, 0.3197)$), and strongly regular with parameters $\srg(16, 5, 0, 2)$.
+  \item $\Aut(G_{\mathrm{Cl}})$ acts transitively on both vertices and unordered edges.
+  \item $A$ satisfies the minimal polynomial $(A - 5I)(A - I)(A + 3I) = 0$ and has exact spectrum $5^{(1)},\; 1^{(10)},\; (-3)^{(5)}$.
+  \item The global minimum number of monochromatic edges over all bipartitions of $G_{\mathrm{Cl}}$ is exactly $8$, so $\MaxCut(G_{\mathrm{Cl}}) = 32$ and $D_2(G_{\mathrm{Cl}}) = 8/256 = 1/32 = 0.03125$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The generator set $S = \{e_0, e_1, e_2, e_3, e_0 \oplus e_1 \oplus e_2 \oplus e_3\}$ has size $5$, so $G_{\mathrm{Cl}}$ is $5$-regular with $e = 16 \cdot 5 / 2 = 40$. No three elements of $S$ sum to $0$ in $\Ftwo^4$ (any two distinct elements of $S$ have Hamming weight $2$ or $3$ in their sum, never $1$ or $4$), hence $G_{\mathrm{Cl}}$ is triangle-free ($\lambda = 0$). Every nonzero $z \in \Ftwo^4 \setminus S$ has Hamming weight $2$ or $3$; if $\mathrm{wt}(z) = 2$, say $z = e_a \oplus e_b$, then $z = e_a \oplus e_b = e_b \oplus e_a$ is the sum of two generators in exactly $2$ ordered ways (from $\{e_a, e_b\}$); if $\mathrm{wt}(z) = 3$, say $z = e_a \oplus e_b \oplus e_c$, then $z = e_d \oplus (e_0 \oplus e_1 \oplus e_2 \oplus e_3)$ for the unique missing index $d$, again yielding $2$ ordered representations. Hence every non-adjacent pair has $\mu = 2$ common neighbors, confirming $\srg(16, 5, 0, 2)$.
+
+(ii) Translations $x \mapsto x \oplus a$ ($a \in \Ftwo^4$) are automorphisms sending any edge $\{u, v\}$ to $\{0, u \oplus v\}$. To map $\{0, e_0\}$ to $\{0, g\}$ for every $g \in S$ while fixing $0$, coordinate transpositions swap $e_0$ with $e_1, e_2, e_3$, and the invertible $\Ftwo$-linear map $\phi(e_0) = e_0 \oplus e_1 \oplus e_2 \oplus e_3 = 15$, $\phi(e_i) = e_i$ ($i = 1, 2, 3$) maps $15 \mapsto 15 \oplus e_1 \oplus e_2 \oplus e_3 = e_0$ and therefore preserves $S$ setwise. Thus $\Aut(G_{\mathrm{Cl}})$ acts transitively on all $40$ edges.
+
+(iii) For any $\srg(16, 5, 0, 2)$, $A^2 = 5I + 2(J - I - A)$, so $A^2 + 2A - 3I = 2J$. Multiplying by $(A - 5I)$ and using $(A - 5I)J = 0$ gives $(A - 5I)(A - I)(A + 3I) = 0$. The multiplicities $(m_5, m_1, m_{-3})$ satisfy $m_5 + m_1 + m_{-3} = \tr(I) = 16$, $5 m_5 + m_1 - 3 m_{-3} = \tr(A) = 0$, and $25 m_5 + m_1 + 9 m_{-3} = \tr(A^2) = 80$, whose unique solution is $(1, 10, 5)$.
+
+(iv) The Hoffman spectral bound gives $\MaxCut(G_{\mathrm{Cl}}) \le \frac{1}{2}e + \frac{1}{4}|\lambda_{\min}|n = 20 + 12 = 32$, hence $\min\mono \ge 40 - 32 = 8$. Equality is attained by the balanced cut $A = \{x \in \Ftwo^4 : \mathrm{wt}(x) \text{ is even}\}$ ($|A| = 8$), in which every edge of weight-$1$ difference crosses $(A, B)$ and only the $8$ edges of difference $15$ (Hamming weight $4$) remain monochromatic. Thus $D_2(G_{\mathrm{Cl}}) = 8/256 = 1/32$.
+\end{proof}
+
+\section{Six Exact Non-Flag-Algebra Mid-Density Barrier Theorems}
+\label{sec:barriers}
+
+We now prove six exact obstruction theorems demonstrating that none of the standard non-Flag-Algebra global proof strategies can establish $D_2(G) \le 1/25$ on the unclosed band $(0.2486, 0.3197)$. Every finite enumeration below is independently verified with zero floating-point tolerance by the pure-Python script \texttt{scripts/verify\_barriers.py}.
+
+\begin{theorem}[Monochromatic neighborhood and maximum-independent-set oracle barrier]
+\label{thm:b1}
+In the Clebsch graph $G_{\mathrm{Cl}}$ ($d = 5/16 \in (0.2486, 0.3197)$), the independence number is $\alpha(G_{\mathrm{Cl}}) = 5$, and all $16$ maximum independent sets coincide with the vertex neighborhoods $N(v)$ ($v \in \Ftwo^4$). Moreover, for every $v \in V(G_{\mathrm{Cl}})$,
+\[
+\min_{S \supseteq N(v)} \mono(S) = 11
+\qquad\Longrightarrow\qquad
+D_2^{\mathrm{mono}\text{-}N(v)}(G_{\mathrm{Cl}}) = \frac{11}{256} = 0.04296875 > \frac{1}{25}.
+\]
+\end{theorem}
+
+\begin{proof}
+Fix any vertex $v \in V(G_{\mathrm{Cl}})$. Because $G_{\mathrm{Cl}}$ is $\srg(16, 5, 0, 2)$, the non-neighborhood $H_v := V \setminus (\{v\} \cup N(v))$ has $10$ vertices; every vertex in $H_v$ has $\mu = 2$ neighbors in $N(v)$ and hence degree $5 - 2 = 3$ inside $H_v$. In fact, $H_v$ is isomorphic to the Petersen graph $\srg(10, 3, 0, 1)$, which has independence number $\alpha(H_v) = 4$ and exactly $5$ independent sets of size $4$. If $I$ is any independent set of $G_{\mathrm{Cl}}$ containing $v$, then $I \setminus \{v\}$ is an independent set inside $H_v$, so $|I| \le 1 + 4 = 5$, establishing $\alpha(G_{\mathrm{Cl}}) = 5$. Moreover, for each of the $5$ neighbors $u \in N(v)$, the neighborhood $N(u)$ is an independent $5$-set containing $v$, so $N(u) \setminus \{v\}$ is a $4$-independent set in $H_v$. Since distinct $u_1, u_2 \in N(v)$ are non-adjacent and share only $\mu = 2$ common neighbors in $G_{\mathrm{Cl}}$, the $5$ sets $\{N(u) \setminus \{v\} : u \in N(v)\}$ are pairwise distinct and therefore exhaust all $5$ maximum independent sets of $H_v$. Consequently, every $5$-independent set containing $v$ equals $N(u)$ for some $u \in N(v)$. Since $v$ was arbitrary, the $16$ neighborhoods $N(u)$ are the only maximum independent sets of $G_{\mathrm{Cl}}$ (also independently confirmed by brute-force enumeration over all $\binom{16}{5}$ and $\binom{16}{6}$ subsets in \texttt{scripts/verify\_barriers.py}).
+
+By vertex-transitivity, fix $v = 0$, so $N(0) = \{1, 2, 4, 8, 15\}$ is placed on side $A$. Exhaustive enumeration over all $2^{11} = 2{,}048$ assignments of the remaining $11$ vertices $V \setminus N(0)$ yields minimum monochromatic edge count exactly $11$ (attained, for example, by placing $N(0)$ together with a $4$-independent set $I'$ of $H_0$ on side $A$). Therefore $D_2^{\mathrm{mono}\text{-}N(v)}(G_{\mathrm{Cl}}) = 11/256 = 0.04296875 > 1/25$.
+\end{proof}
+
+\noindent\textbf{Consequence.} No proof strategy that places a single vertex neighborhood $N(v)$ or a maximum independent set $I$ monolithically on one side of the bipartition can establish $D_2 \le 1/25$ on $(0.2486, 0.3197)$, even when granted an omniscient Max-Cut oracle on the remaining subgraph $G - I$.
+
+\begin{theorem}[Opposite-side edge-neighborhood oracle barrier]
+\label{thm:b2}
+For every edge $uv \in E(G_{\mathrm{Cl}})$, the neighborhoods $N(u)$ and $N(v)$ are disjoint $5$-sets, and
+\[
+\min_{S \supseteq N(u),\; S^c \supseteq N(v)} \mono(S) = 12
+\qquad\Longrightarrow\qquad
+D_2^{\mathrm{edge}}(G_{\mathrm{Cl}}) = \frac{12}{256} = \frac{3}{64} = 0.046875 > \frac{1}{25}.
+\]
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:clebsch-props}(ii), $G_{\mathrm{Cl}}$ is edge-transitive, so fix the edge $uv = (0, 1)$. Because $G_{\mathrm{Cl}}$ is triangle-free, $N(0) = \{1, 2, 4, 8, 15\}$ and $N(1) = \{0, 3, 5, 9, 14\}$ are disjoint, leaving $6$ vertices in $R = V \setminus (N(0) \cup N(1)) = \{6, 7, 10, 11, 12, 13\}$. Exhaustive enumeration over all $2^6 = 64$ assignments of $R$ to $\{A, B\}$ with $N(0) \subseteq A$ and $N(1) \subseteq B$ yields minimum monochromatic edge count exactly $12$, whence $D_2^{\mathrm{edge}}(G_{\mathrm{Cl}}) = 12/256 = 3/64 = 0.046875 > 1/25$.
+\end{proof}
+
+\begin{theorem}[Local Max-Cut $k$-flip barrier]
+\label{thm:b3}
+The Clebsch graph $G_{\mathrm{Cl}}$ admits an explicit balanced $(8,8)$ bipartition
+\[
+A = \{0, 2, 3, 5, 9, 12, 14, 15\}, \qquad B = \{1, 4, 6, 7, 8, 10, 11, 13\}
+\]
+with $12$ monochromatic edges ($D_2 = 3/64 = 0.046875 > 1/25$) such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item Every vertex $v$ has strictly positive flip slack $\deg_{\mathrm{opp}}(v) - \deg_{\mathrm{same}}(v) \in \{1, 5\}$ ($12$ vertices with slack $+1$ and $4$ vertices with slack $+5$); hence $(A, B)$ is strictly $1$-flip locally optimal ($\min \Delta = +1$, new $\mono = 13$).
+  \item Over all $\binom{16}{2} = 120$ vertex pairs, $(A, B)$ is weakly $2$-flip locally optimal ($\min \Delta = 0$, new $\mono = 12$).
+  \item Over all $\binom{16}{3} = 560$ vertex triples, every $3$-flip leaves at least $11$ monochromatic edges ($11/256 = 0.04296875 > 1/25$).
+  \item A simultaneous $4$-flip ($25\%$ of all vertices) is required to drop below $1/25$ (reaching $\mono = 8$). In the $t$-fold blow-up $G_{\mathrm{Cl}}[t]$, the lifted bipartition is strictly $k$-flip optimal for every $k < t$.
+\end{enumerate}
+Moreover, the exact $R(3,6)-1$ Ramsey graph \texttt{Ramsey36\_t1} ($n = 17$, $e = 42$, $d = 84/289 \approx 0.29066$) admits a strict $1$-flip locally optimal bipartition with $13$ monochromatic edges ($D_2 = 13/289 \approx 0.044983 > 1/25$).
+\end{theorem}
+
+\begin{proof}
+Direct verification of $(A, B)$ on the $40$ edges of $G_{\mathrm{Cl}}$ gives $12$ monochromatic edges and slack multiset $\{+1^{(\times 12)}, +5^{(\times 4)}\}$. Exhaustive enumeration over all $\binom{16}{k}$ flips for $k \in \{1, 2, 3, 4\}$ yields exact minima $\mono_{\min}^{(1)} = 13$, $\mono_{\min}^{(2)} = 12$, $\mono_{\min}^{(3)} = 11$, and $\mono_{\min}^{(4)} = 8$. For the blow-up $G_{\mathrm{Cl}}[t]$, flipping $k < t$ vertices changes the monochromatic count by at least $\sum_{v \text{ flipped}} t \cdot \mathrm{slack}(v) - k^2 > 0$ whenever $k < t$ (since every vertex has slack $\ge +1$ in $G_{\mathrm{Cl}}$, so each flipped vertex loses at least $t$ cross-edges while pairs of flipped vertices can recover at most $\binom{k}{2}$ edges; more precisely, for $k$ vertices flipped across twin classes, $\Delta \ge k t - 2\binom{k}{2} = k(t - k + 1) > 0$ for every $1 \le k \le t$). The \texttt{Ramsey36\_t1} witness is verified directly on its adjacency list in \texttt{data/ramsey\_graphs.json} by \texttt{scripts/verify\_barriers.py}.
+\end{proof}
+
+\begin{theorem}[Spectral and $\Aut(G)$-equivariant Goemans--Williamson hyperplane rounding barrier]
+\label{thm:b4}
+Let $G = (V, E)$ be an edge-transitive $r$-regular graph on $n$ vertices with minimum adjacency eigenvalue $\lambda_{\min} < 0$. For any $\Aut(G)$-equivariant positive semidefinite unit-vector embedding $X \succeq 0$ ($X_{ii} = 1$, $X_{\pi(u)\pi(v)} = X_{uv}$ for all $\pi \in \Aut(G)$)---in particular, for every spectral embedding $X = D^{-1/2} f(A)^2 D^{-1/2}$---the expected monochromatic edge density under Goemans--Williamson random hyperplane rounding satisfies
+\begin{equation}
+\label{eq:gw-lb}
+\E[D_2^{\mathrm{GW}}(G; X)] \;\ge\; \frac{r}{2n}\left(1 - \frac{\arccos(\lambda_{\min}/r)}{\pi}\right).
+\end{equation}
+Evaluating~\eqref{eq:gw-lb} on four explicit triangle-free edge-transitive graphs gives:
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Graph & $(n, r, \lambda_{\min})$ & $d = r/n$ & $\lambda_{\min}/r$ & GW Lower Bound~\eqref{eq:gw-lb} \\
+\midrule
+Clebsch $\srg(16,5,0,2)$ & $(16, 5, -3)$ & $0.31250$ & $-3/5$ & $0.04611988 > 0.04$ \\
+Kalbfleisch $C_{13}(1,5)$ & $(13, 4, 2\cos\frac{8\pi}{13}{+}2\cos\frac{12\pi}{13})$ & $0.30769$ & $-0.66279$ & $0.04144297 > 0.04$ \\
+Petersen $\srg(10,3,0,1)$ & $(10, 3, -2)$ & $0.30000$ & $-2/3$ & $0.04015807 > 0.04$ \\
+Higman--Sims $\srg(100,22,0,6)$ & $(100, 22, -8)$ & $0.22000$ & $-4/11$ & $0.04196886 > 0.04$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+
+\begin{proof}
+Since $G$ is edge-transitive and $X$ is $\Aut(G)$-equivariant, $X_{uv} = \rho$ takes a constant value $\rho \in [-1, 1]$ on all $e = rn/2$ edges of $G$. Because $X \succeq 0$ and $A - \lambda_{\min} I \succeq 0$,
+\[
+0 \le \tr\big((A - \lambda_{\min} I) X\big) = \tr(AX) - \lambda_{\min}\tr(X) = 2e\rho - \lambda_{\min} n = rn\rho - \lambda_{\min} n,
+\]
+whence $\rho \ge \lambda_{\min}/r$. Under random hyperplane rounding~\cite{GW1995}, each edge $uv$ is cut with probability $\arccos(X_{uv})/\pi = \arccos(\rho)/\pi$ and remains monochromatic with probability $1 - \arccos(\rho)/\pi$. Because $\rho \mapsto 1 - \arccos(\rho)/\pi$ is strictly increasing on $[-1, 1]$,
+\[
+\E[D_2^{\mathrm{GW}}(G; X)] = \frac{e}{n^2}\left(1 - \frac{\arccos(\rho)}{\pi}\right) \ge \frac{r}{2n}\left(1 - \frac{\arccos(\lambda_{\min}/r)}{\pi}\right).
+\]
+Substituting $(n, r, \lambda_{\min})$ for Clebsch (Lemma~\ref{lem:clebsch-props}), Kalbfleisch $C_{13}(1,5)$ (whose circulant eigenvalues are $2\cos(2\pi k/13) + 2\cos(10\pi k/13)$, minimized at $k=4,9$), Petersen, and Higman--Sims yields all four strict inequalities exceeding $1/25 = 0.04$.
+\end{proof}
+
+\begin{remark}[Unconstrained GW SDP, RPR$^2$ $1$-flip polishing, and eigenvector sign cuts]
+Even without equivariance, numerical solves of the unconstrained Max-Cut SDP yield expected rounding densities $0.04535$ on Clebsch, $0.04052$ on Kalbfleisch $C_{13}(1,5)$, and $0.04016$ on Petersen (Table~\ref{tab:adv-suite}). While Feige--Langberg RPR$^2$ ($1$-flip polishing after hyperplane rounding~\cite{FeigeLangberg2006}) lowers the empirical mean below $0.04$ on small finite low-rank graphs (e.g., $0.03555$ on Clebsch, $0.03881$ on Higman--Sims), this improvement vanishes in high-rank dense limits: conditioned on $\langle g, v_u \rangle = t > 0$, each neighbor $w \in N(u)$ satisfies $\langle v_w, v_u \rangle = \rho < 0$ and lands on the same side with probability $q(t) = \Phi(\rho t/\sqrt{1-\rho^2}) < 1/2$, so whenever perpendicular neighbor components decorrelate in a high-rank limit, Gaussian concentration forces the fraction of flipped vertices to vanish with probability $1 - o(1)$, collapsing $\mathrm{GW} + 1\text{-flip}$ back to raw $\mathrm{GW} > 0.04$. Similarly, single-eigenvector sign cuts $\operatorname{sgn}(v_{\min})$ drawn uniformly from Clebsch's $5$-dimensional $\lambda_{\min} = -3$ eigenspace exceed $0.04$ on $85.05\%$ of directions (mean $0.04608$, max $0.05859$ across $10{,}000$ samples).
+\end{remark}
+
+\begin{theorem}[Triangle-free trace-identity spectral ceiling barrier]
+\label{thm:b5}
+For every $d$-regular triangle-free graph $G$ on $n$ vertices with adjacency eigenvalues $\lambda_1 = dn \ge \lambda_2 \ge \dots \ge \lambda_n = \lambda_{\min}$, the spectral trace identities $\sum_{i=1}^n \lambda_i^2 = dn^2$ and $\sum_{i=1}^n \lambda_i^3 = 0$ imply only
+\[
+|\lambda_{\min}| \;\ge\; \frac{d^2}{1-d}\,n.
+\]
+Even under an idealized zero-rounding-gap Hoffman equality $D_2 = \frac{d}{4}\big(1 + \frac{\lambda_{\min}}{dn}\big)$, this trace lower bound yields the ceiling curve
+\begin{equation}
+\label{eq:trace-ceiling}
+h(d) := \frac{d(1-2d)}{4(1-d)},
+\end{equation}
+which strictly exceeds $1/25$ on the entire interval
+\[
+d \in \left(\frac{29 - \sqrt{41}}{100},\; \frac{29 + \sqrt{41}}{100}\right) \approx (0.225969,\; 0.354031) \;\supset\; (0.2486,\; 0.3197),
+\]
+attaining its unique global maximum $h(d^*) = \frac{3 - 2\sqrt{2}}{4} \approx 0.042893$ at $d^* = 1 - 1/\sqrt{2} \approx 0.292893$.
+\end{theorem}
+
+\begin{proof}
+Since $G$ is $d$-regular and triangle-free, $\lambda_1 = dn$, $\sum_{i=1}^n \lambda_i^2 = 2e(G) = dn^2$, and $\sum_{i=1}^n \lambda_i^3 = 6 t(K_3, G) = 0$. Splitting the cubic trace by sign and discarding nonnegative terms $\lambda_i^3$ for $i \ge 2$ with $\lambda_i > 0$, we obtain
+\[
+0 = \lambda_1^3 + \sum_{\substack{i \ge 2 \\ \lambda_i > 0}} \lambda_i^3 - \sum_{\lambda_j < 0} |\lambda_j|^3
+\;\ge\; \lambda_1^3 - |\lambda_{\min}| \sum_{\lambda_j < 0} \lambda_j^2
+\;\ge\; \lambda_1^3 - |\lambda_{\min}|\,(dn^2 - \lambda_1^2).
+\]
+Dividing by $dn^2 - \lambda_1^2 = d(1-d)n^2 > 0$ gives $|\lambda_{\min}| \ge \frac{d^3 n^3}{d(1-d)n^2} = \frac{d^2}{1-d}n$. Substituting $\lambda_{\min} = -\frac{d^2}{1-d}n$ into $\frac{d}{4}(1 + \frac{\lambda_{\min}}{dn})$ yields
+\[
+h(d) = \frac{d}{4}\left(1 - \frac{d}{1-d}\right) = \frac{d(1-2d)}{4(1-d)}.
+\]
+The inequality $h(d) > 1/25$ is equivalent (for $0 < d < 1$) to $25d(1-2d) > 4(1-d)$, i.e., $50d^2 - 29d + 4 < 0$, whose roots are $(29 \pm \sqrt{841 - 800})/100 = (29 \pm \sqrt{41})/100 \approx 0.225969, 0.354031$. Finally, setting $u := 1 - d \in (0, 1)$, we have
+\[
+h(1 - u) = \frac{(1-u)(2u-1)}{4u} = \frac{3 - 2u - 1/u}{4},
+\]
+which by AM--GM is uniquely maximized at $2u = 1/u \iff u = 1/\sqrt{2}$, giving $d^* = 1 - 1/\sqrt{2} \approx 0.292893$ and $h(d^*) = (3 - 2\sqrt{2})/4 \approx 0.042893$.
+\end{proof}
+
+Notice how accurately Theorem~\ref{thm:b5} predicts the center ($d^* \approx 0.2929$) and height ($h(d^*) \approx 0.04289$) of the Flag Algebra SDP plateau observed in Section~\ref{sec:results}.
+
+\begin{theorem}[Minimum-degree, chromatic, and smooth-envelope induction barriers]
+\label{thm:b6}
+Across the open band $d \in (0.2486, 0.3197)$, the following three structural and inductive proof methods all fail provably:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Brandt--Thomass\'e / Jin / \L{}uczak vacuity:} Every graph with $d < 0.3197$ satisfies $\delta(G) \le dn < 0.3197\,n < n/3$. Consequently, neither the $\delta > n/3$ Vega/4-colorable classification~\cite{BrandtThomasse2005} nor the $\delta > 10n/29$ Andr\'asfai/3-colorable theorem~\cite{Jin1995,Luczak2006} applies directly, nor via $k$-core peeling on regular graphs (such as Clebsch, Kalbfleisch, or \texttt{Circ\_C21(3,4,5)}).
+  \item \textbf{High chromatic number and tight $\alpha/n = d$:} Real triangle-free graphs in $(0.2486, 0.3197)$ reach $\chi = 4$ (Clebsch, Kalbfleisch, \texttt{AdvSearch\_n15}, \texttt{Circ\_C21}, \texttt{Ramsey36}) and $\chi = 5$ (Mycielski $M_5$ at $d = 0.26843$), and \texttt{Circ\_C21(3,4,5)}, Kalbfleisch, and Clebsch all achieve $\alpha(G)/n = \delta(G)/n = \Delta(G)/n = d$.
+  \item \textbf{Smooth-envelope $1$-vertex deletion and $N(v)$-deletion impossibility:} Let $\phi \in C^1([0.2486, 0.3197])$ be any smooth target envelope satisfying $\phi(d) \le 1/25$. On a $d$-regular graph, deleting one vertex of degree $\delta n$ ($d = \delta$) and re-inserting it into the better side of an optimal cut of $G - v$ leaves a first-order induction slack
+  \[
+  L(d) = \frac{d}{2} - 2\phi(d) \;\ge\; \frac{0.2486}{2} - \frac{2}{25} = 0.0443 > 0,
+  \]
+  independent of $\phi'(d)$. Likewise, deleting an independent neighborhood $I = N(v)$ of size $dn$ in a $d$-regular triangle-free graph and applying the inductive hypothesis $D_2(G - I) \le 1/25$ yields at best $\frac{1}{25}(1-d)^2 + \frac{1}{2}d^2$, which strictly exceeds $1/25$ for every $d > 4/27 \approx 0.148148$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Since $2e(G) = \sum_{v \in V} \deg(v) \ge n\,\delta(G)$, we have $\delta(G) \le 2e(G)/n = dn < 0.3197n < n/3 < 10n/29$. On any $r$-regular graph with $r < n/3$, every vertex has degree $r$, so $k$-core deletion for any threshold $> r$ empties the graph completely.
+
+(ii) Verified explicitly on the finite graphs listed in Table~\ref{tab:adv-suite}.
+
+(iii) Let $G$ have $n$ vertices, density $d = 2e(G)/n^2$, and a vertex $v$ of degree $\delta n$. Deleting $v$ produces a graph $G' = G - v$ on $n' = n - 1$ vertices with edge density
+\[
+d' = \frac{2e(G) - 2\delta n}{(n-1)^2} = \frac{d - 2\delta/n}{(1 - 1/n)^2} = d + \frac{2(d - \delta)}{n} + O(n^{-2}).
+\]
+Assuming inductively that $D_2(G') \le \phi(d')$, re-inserting $v$ into whichever side of an optimal cut of $G'$ contains fewer neighbors of $v$ adds at most $\delta n / 2$ monochromatic edges, so
+\[
+D_2(G) \le \left(1 - \frac{1}{n}\right)^2 \phi(d') + \frac{\delta}{2n}
+= \phi(d) + \frac{1}{n}\Big(-2\phi(d) + 2(d-\delta)\phi'(d) + \frac{\delta}{2}\Big) + O(n^{-2}).
+\]
+For the induction to close at order $1/n$, we would need $L(\delta) := -2\phi(d) + 2(d-\delta)\phi'(d) + \frac{\delta}{2} \le 0$. On any $d$-regular graph ($\delta = d$), the derivative term $2(d-\delta)\phi'(d)$ vanishes identically, leaving $L(d) = \frac{d}{2} - 2\phi(d) \ge \frac{0.2486}{2} - \frac{2}{25} = 0.0443 > 0$.
+
+For neighborhood deletion on a $d$-regular triangle-free graph, $I = N(v)$ is an independent set of size $dn$ with exactly $d^2 n^2$ edges to $V \setminus I$. Given an optimal cut $(A', B')$ of $G - I$ with at most $\frac{1}{25}(1-d)^2 n^2$ monochromatic edges, placing all of $I$ on the side of $(A', B')$ receiving fewer edges from $I$ adds at most $\frac{1}{2} d^2 n^2$ monochromatic edges, yielding the bound $\frac{1}{25}(1-d)^2 + \frac{1}{2}d^2$. Since
+\[
+\frac{1}{25}(1-d)^2 + \frac{1}{2}d^2 - \frac{1}{25} = \frac{d(27d - 4)}{50} > 0 \quad\Longleftrightarrow\quad d > \frac{4}{27},
+\]
+this bound fails across all of $(0.2486, 0.3197)$.
+\end{proof}
+
+\section{Positive Structural Reductions and a Sharpened Inductive \texorpdfstring{$p(C_4)$}{p(C4)} Bound}
+\label{sec:positive}
+
+By compactness of the space of graphons in the cut metric, if Erd\H{o}s Problem~\#23 were false, there would exist a triangle-free global maximizer $W^*$ achieving $c^* := \sup_W D_2(W) = D_2(W^*) > 1/25$. Any such global maximizer is necessarily $0$-$1$ valued almost everywhere and maximal triangle-free (diameter at most $2$), and satisfies the standard degree and variance bounds recorded below, together with a new inductive edge-neighborhood $p(C_4)$ cap.
+
+\begin{lemma}[Degree concentration and independence cap on a global maximizer]
+\label{lem:pos-basic}
+Let $W^*$ be a triangle-free graphon maximizing $D_2$ globally with $c^* = D_2(W^*) > 1/25$ and edge density $d = d(W^*)$. Then for almost every $x \in [0, 1]$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item $\deg(x) \ge 4c^* > 0.16$ and $\deg(x) \le 1 - \sqrt{4c^*} < 0.60$.
+  \item $\Var(\deg) \le \frac{d}{2} - d^2 - c^* < \frac{9}{400} = 0.0225$ (so $\operatorname{std}(\deg) < 0.15$).
+  \item Every measurable independent set $I$ satisfies $\mu(I) < 0.60$ and $\int_I \deg(x)\,dx < \frac{d}{2} - c^*$; in particular, if $W^*$ is $d$-regular, $\alpha(W^*) < \frac{1}{2} - \frac{1}{25d} \in [0.339, 0.375]$ on $(0.2486, 0.3197)$.
+  \item Any graph homomorphic to $C_5$ satisfies $D_2 \le d/10 \le 0.03197 < 1/25$ on $(0.2486, 0.3197)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) For any vertex $x$ of degree $\delta = \deg(x)$, deleting an $\varepsilon$-atom of type $x$ and re-inserting it into the better side of an optimal cut of $W^*$ gives $c^* \le c^*(1-\varepsilon)^2 + \frac{1}{2}\delta\varepsilon + O(\varepsilon^2)$, whose $O(\varepsilon)$ term yields $\delta \ge 4c^*$. For the upper bound, $N(x)$ is an independent set of measure $\delta$; placing $N(x)$ on side $A$ and $N(x)^c$ on side $B$ cuts all edges incident to $N(x)$ and leaves only edges inside $N(x)^c$. By Mantel's theorem, a triangle-free graphon on measure $1 - \delta$ has total unordered edge density at most $\frac{1}{4}(1 - \delta)^2$, so $c^* \le \frac{1}{4}(1 - \delta)^2$, whence $\delta \le 1 - \sqrt{4c^*}$.
+
+(ii) Averaging the random $1$-neighborhood cut $(N(x), N(x)^c)$ over $x \in [0, 1]$ (EFPS~\cite{EFPS1988}): an unordered edge $uv$ lies inside $N(x)^c$ with probability $1 - \deg(u) - \deg(v)$ (since $W^*$ is triangle-free, $N(u) \cap N(v) = \emptyset$), so
+\begin{align*}
+c^* \le \E_x\big[e(N(x)^c)\big]
+&= \frac{1}{2}\int_{[0,1]^2} W^*(u,v)\big(1 - \deg(u) - \deg(v)\big)\,du\,dv \\
+&= \frac{d}{2} - \int_0^1 \deg(u)^2\,du = \frac{d}{2} - d^2 - \Var(\deg).
+\end{align*}
+Since $\frac{d}{2} - d^2 \le \frac{1}{16} = 0.0625$, we get $\Var(\deg) < \frac{1}{16} - \frac{1}{25} = \frac{9}{400}$.
+
+(iii) Placing an independent set $I$ on side $A$ and $I^c$ on side $B$ leaves unordered monochromatic edge density $e(I^c) = \frac{d}{2} - \int_I \deg(x)\,dx$, giving $\int_I \deg(x)\,dx \le \frac{d}{2} - c^*$, while Mantel on $I^c$ gives $c^* \le \frac{1}{4}(1-\mu(I))^2 \implies \mu(I) \le 1 - \sqrt{4c^*} < 0.60$.
+
+(iv) If $G$ is homomorphic to $C_5$ with color classes $V_0, \dots, V_4$, deleting the lightest of the $5$ edge classes $E(V_i, V_{i+1})$ makes $G$ bipartite while removing at most $\frac{1}{5} e(G) = \frac{d}{10} n^2$ edges.
+\end{proof}
+
+We now establish our main positive structural theorem, which yields both the inductive subset-deletion cuts used in our Order-$9$ SDP (Section~\ref{sec:results}) and a strictly sharper analytical $p(C_4)$ bound.
+
+\begin{theorem}[Global-maximizer subset-deletion inequality and sharpened $p(C_4)$ bound]
+\label{thm:c4-cap}
+Let $W^*$ be a triangle-free global maximizer of $D_2$ with $c^* = D_2(W^*) > 1/25$.
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Subset-deletion inequality:} For every measurable subset $S \subseteq [0, 1]$ of measure $s = \mu(S) \in (0, 1)$,
+  \begin{equation}
+  \label{eq:subset-del}
+  c^*(2s - s^2) \;\le\; \frac{1}{2}\int_S \deg(w)\,dw \;-\; \MaxCut(W^*[S]),
+  \end{equation}
+  where $\MaxCut(W^*[S]) := \sup_{S = S_1 \sqcup S_2} \int_{S_1 \times S_2} W^*$ denotes the unordered cut density inside $S$.
+  \item \textbf{Edge-neighborhood cap:} For any edge $uv$ of $W^*$ with $e_{12}(uv) := \int_{N(u)\times N(v)} W^*$ and $s_{uv} := \deg(u) + \deg(v)$,
+  \[
+  e_{12}(uv) \;\le\; \frac{1}{2}\int_{N(u)\cup N(v)} \deg(w)\,dw \;-\; c^*\big(2s_{uv} - s_{uv}^2\big).
+  \]
+  In particular, if $W^*$ is $d$-regular, then every edge $uv$ satisfies $e_{12}(uv) \le d^2 - 4c^* d(1-d)$, and consequently the unlabeled induced $4$-cycle density $p(C_4, W^*)$ satisfies
+  \begin{equation}
+  \label{eq:sharp-c4}
+  p(C_4, W^*) \;\le\; 3d\big(d^2 - 4c^* d(1-d)\big) \;<\; 3d\big(d^2 - 0.16\,d(1-d)\big).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Set $V' := [0, 1] \setminus S$, which has measure $1 - s$. Because $W^*$ is a global maximizer of $D_2$, the rescaled induced graphon on $V'$ satisfies $D_2(W^*|_{V'}) \le c^*$, so there exists a bipartition $(V'_1, V'_2)$ of $V'$ leaving unordered monochromatic edge density at most $c^*(1-s)^2$ inside $V'$. Choose a bipartition $(S_1, S_2)$ of $S$ attaining (up to $\varepsilon > 0$) $\MaxCut(W^*[S])$, leaving unordered monochromatic edge density $e(S) - \MaxCut(W^*[S])$ inside $S$, where $e(S) := \frac{1}{2}\int_{S \times S} W^*$.
+
+Consider the two global bipartitions $(S_1 \cup V'_1,\; S_2 \cup V'_2)$ and $(S_1 \cup V'_2,\; S_2 \cup V'_1)$ of $[0, 1]$. Every cross-edge between $S$ and $V'$ is monochromatic in exactly one of these two bipartitions, so the better of the two leaves at most $\frac{1}{2} e(S, V')$ unordered monochromatic cross-edge density, where $e(S, V') := \int_{S \times V'} W^*$. Hence
+\[
+c^* = D_2(W^*) \;\le\; c^*(1-s)^2 + e(S) - \MaxCut(W^*[S]) + \frac{1}{2} e(S, V').
+\]
+Since $\int_S \deg(w)\,dw = \int_{S \times S} W^* + \int_{S \times V'} W^* = 2 e(S) + e(S, V')$, we have $e(S) + \frac{1}{2}e(S, V') = \frac{1}{2}\int_S \deg(w)\,dw$. Rearranging $c^* - c^*(1-s)^2 = c^*(2s - s^2)$ yields~\eqref{eq:subset-del}.
+
+(ii) Let $uv$ be an edge of $W^*$ and set $S := N(u) \cup N(v)$. By triangle-freeness, $N(u)$ and $N(v)$ are disjoint independent sets, so $s = s_{uv} = \deg(u) + \deg(v)$ and $W^*[S]$ is bipartite with parts $N(u)$ and $N(v)$, giving $\MaxCut(W^*[S]) = \int_{N(u) \times N(v)} W^* = e_{12}(uv)$. Substituting into~\eqref{eq:subset-del} yields the general edge inequality.
+
+When $W^*$ is $d$-regular, $s_{uv} = 2d$, $2s_{uv} - s_{uv}^2 = 4d(1-d)$, and $\frac{1}{2}\int_S \deg(w)\,dw = d^2$, hence $e_{12}(uv) \le d^2 - 4c^* d(1-d)$ for every edge $uv$. Finally, in any triangle-free graphon every $4$-cycle is induced, and $|\Aut(C_4)| = 8$ out of $4! = 24$ vertex orderings preserve $C_4$, so
+\[
+p(C_4, W^*) = \frac{24}{8}\,\mathrm{hom}(C_4, W^*) = 3 \int W^*(u,v) W^*(u,x) W^*(v,y) W^*(x,y) = 3d\,\E_{uv \in E}[e_{12}(uv)],
+\]
+which immediately yields~\eqref{eq:sharp-c4}.
+\end{proof}
+
+\begin{remark}[Strict improvement over the EFPS edge-cut $p(C_4)$ bound]
+For comparison, the classical EFPS edge-cut $(N(u) \subseteq A, N(v) \subseteq B,$ random $R)$ gives $c^* \le \frac{d}{4} - \frac{1}{2}e_{12}(uv)$, i.e., $p(C_4, W^*) \le 6d(d/4 - 1/25)$. The difference
+\[
+6d\!\left(\frac{d}{4} - \frac{1}{25}\right) - 3d\big(d^2 - 0.16\,d(1-d)\big) = 3d\big(-1.16\,d^2 + 0.66\,d - 0.08\big)
+\]
+is strictly positive for all $d \in (0.1751, 0.3939) \supset (0.2486, 0.3197)$. At $d = 0.2486$, Theorem~\ref{thm:c4-cap} lowers the open $p(C_4)$ ceiling from $0.03304$ to $0.02380$, immediately ruling out the sphere graphon $G(S^2, 1/2)$ ($d = 0.25005, p(C_4) = 0.02410$); at $d = 0.28684$, it lowers the ceiling from $0.05457$ to $0.04264$, though the Order-$8$ pseudo-graphon $x_8^*$ ($p(C_4) = 0.03580$), \texttt{Ramsey36\_t0} ($0.03628$), and \texttt{Circ\_C21(3,4,5)} ($0.03693$) remain below it.
+\end{remark}
+
+\section{Clean-Room Flag Algebra Architecture and \texorpdfstring{$53\times$}{53x} Orbit-Local Sparse Wedderburn Reduction}
+\label{sec:wedderburn}
+
+We built an entirely clean-room C++/OpenMP and Python Flag Algebra pipeline~\cite{Razborov2007} using \texttt{nauty-geng -t}~\cite{McKayPiperno2014} for exact enumeration of unlabeled triangle-free graphs ($|\G_6| = 38$, $|\G_7| = 107$, $|\G_8| = 410$, $|\G_9| = 1{,}897$) and \texttt{CSDP}~\cite{Borchers1999} (linked against AVX-512 \texttt{OpenBLAS}) for semidefinite programming.
+
+\subsection{Exact Integer Tensors and Zero-Tolerance Self-Checks}
+
+For each order $N \in \{6, 7, 8, 9\}$, every type $\tau \in \G_k$ ($m = (N+k)/2$) and every local-cut root $\sigma \in \G_k$ ($k \le N - 2$), our C++ builders compute exact $64$-bit integer $\Aut(\sigma)$-symmetrized counts for:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item SOS multiplication tensors $M^\tau_{F_1, F_2}(G) = \avg{F_1 \cdot F_2}{\tau}(G)$ ($F_1, F_2 \in \mathcal{F}_m^\tau$);
+  \item local-cut edge and pair tensors $P^{\mathrm{edge}}_\sigma(G; S, T)$ and $P^{\mathrm{all}}_\sigma(G; S, T)$, indexed over independent-set neighborhood profiles $S, T \subseteq V(\sigma)$ (using the fact that any vertex's neighborhood in $\sigma$ is an independent set by triangle-freeness).
+\end{itemize}
+Before any binary table is written, our builders assert in exact $64$-bit integer arithmetic:
+\begin{enumerate}[label=(\arabic*),leftmargin=2em,itemsep=2pt]
+  \item \textbf{Symmetry:} $M^\tau_{F_1, F_2}(G) = M^\tau_{F_2, F_1}(G)$ and $P^{\mathrm{edge}}_\sigma(G; S, T) = P^{\mathrm{edge}}_\sigma(G; T, S)$.
+  \item \textbf{Full $\Aut(\tau)$-invariance:} $M^\tau_{\pi(F_1), \pi(F_2)}(G) = M^\tau_{F_1, F_2}(G)$ and
+  \[
+  P^{\mathrm{edge}}_\sigma(G; \pi(S), \pi(T)) = P^{\mathrm{edge}}_\sigma(G; S, T)
+  \]
+  hold for every $\pi \in \Aut(\tau)$ (respectively, $\pi \in \Aut(\sigma)$).
+  \item \textbf{Triangle-freeness diagonal theorem:} $P^{\mathrm{edge}}_\sigma(G; S, S) = 0$ identically for every nonempty profile $S \neq \emptyset$ (two vertices sharing a common neighbor in $\sigma$ cannot be adjacent). As a corollary, for any fixed $x \in \Delta^{\G_N}$ and root $\sigma$, the cut functional
+  \[
+  p \;\longmapsto\; \sum_{S, T} \big(p_S p_T + (1-p_S)(1-p_T)\big)\,P^{\mathrm{edge}}_\sigma(x; S, T)
+  \]
+  is multilinear in $(p_S)_{S \neq \emptyset}$ (hence minimized at a corner $p_S \in \{0, 1\}$) and convex quadratic in $p_\emptyset \in [0, 1]$ with closed-form optimum $p_\emptyset^* = \mathrm{clip}_{[0,1]}\!\big(\frac{1}{2} + \frac{E_{0B} - E_{0A}}{2 E_{00}}\big)$.
+  \item \textbf{Exact partition of unity and edge-sum identity:} For every $k \le N - 2$ and every $G \in \G_N$,
+  \[
+  \sum_{S, T} P^{\mathrm{all}}_\sigma(G; S, T) = p(\sigma_{\mathrm{unlab}}, G),
+  \qquad
+  \sum_{\sigma \in \G_k} \sum_{S, T} P^{\mathrm{edge}}_\sigma(G; S, T) = d(G) = \frac{2e(G)}{N(N-1)}.
+  \]
+\end{enumerate}
+Independent cross-checks against a separate pure-Python reference engine (\texttt{flag\_core.py}) agree to machine epsilon: maximum eigenvalue discrepancy $8.88 \times 10^{-16}$ at Order~$8$ and $2.26 \times 10^{-17}$ ($k=3, m=6$, $120$ flags) and $2.17 \times 10^{-18}$ ($k=5, m=7, \tau = C_5$, $107$ flags) at Order~$9$. Every SOS block, band lift, cut, and dual certificate is further checked with zero violations ($\ge -10^{-11}$) on a concrete test suite of \textbf{$23$ triangle-free graphons} (computed up to Order~$9$ in $30\text{--}37\,\mathrm{s}$ via $3$-round $1$-WL canonicalization in \texttt{eval\_suite\_wl.cpp}), including $W_{C_5}$, $5$ unbalanced $C_5$ blow-ups, $4$ scaled $C_5$ graphons $t W_{C_5}$, $C_5 \sqcup \overline{K_1}$, $C_5 \sqcup K_2$, Petersen, Clebsch ($m=16$), Kalbfleisch $C_{13}(1,5)$, Gr\"otzsch, Andr\'asfai $V_8$, and complete bipartite graphs $K_{a,b}$.
+
+\subsection{Orbit-Local Sparse Exact Wedderburn Irrep Reduction (\texorpdfstring{$53\times$}{53x} Compression)}
+
+At Full Order~$9$, the $125$ SOS types ($k = 1, 3, 5, 7$) include large middle blocks: $3$ types at $k=3, m=6$ (up to $308$ flags) and $14$ types at $k=5, m=7$ (up to $650$ flags, with $|\Aut(\overline{K_5})| = 120 = |S_5|$). Applying standard dense Wedderburn irreducible decomposition shrinks the matrix dimensions dramatically ($650 \to \max 57$, $308 \to \max 98$; total $443$ PSD blocks with $\max d = 133$ and $\sum d^2 = 245{,}470$), but dense orthogonal change-of-basis matrices cause severe fill-in across orbits, exploding the SDPA-sparse file to \textbf{$112{,}344{,}379$ nonzeros ($3.69\,\mathrm{GB}$)}.
+
+We eliminate this fill-in via \emph{orbit-local sparse Wedderburn reduction}, implemented in \nolinkurl{scripts/prep_order9_sparse.py}.
+
+\begin{proposition}[Orbit-local sparse exact Wedderburn reduction]
+\label{prop:orbit-wedderburn}
+Let a finite group $G = \Aut(\tau)$ act by permutations on a flag basis $\Omega = \{1, \dots, n\}$, partitioned into disjoint $G$-orbits $\Omega = \bigsqcup_{\ell=1}^L \mathcal{O}_\ell$. Choose one fixed generic central element
+\[
+Z := \sum_{K \in \mathrm{Conj}(G)} \alpha_K \sum_{g \in K} (g + g^{-1}) \in Z(\R[G])
+\]
+and one fixed generic symmetric slice element $Y := \sum_{g \in G} \beta_g (g + g^{-1}) \in \R[G]$. For each orbit $\mathcal{O}_\ell$ independently:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item Diagonalize $Z|_{\R^{\mathcal{O}_\ell}}$ into isotypic eigenspaces $B_{\ell, \lambda}$ indexed by eigenvalue $\zeta_\lambda$.
+  \item On each $B_{\ell, \lambda}$, diagonalize the restricted operator $B_{\ell, \lambda}^T Y|_{\R^{\mathcal{O}_\ell}} B_{\ell, \lambda}$ and, whenever its $d_\lambda$ distinct eigenspaces have equal multiplicity (all real-type irreducible representations), select the eigenspace corresponding to the smallest $Y$-eigenvalue, producing an orthonormal sub-basis $V_{\ell, \lambda}$ supported strictly inside $\mathcal{O}_\ell$.
+\end{enumerate}
+Concatenating the columns $\{V_{\ell, \lambda}\}_{\ell=1}^L$ for each $\zeta_\lambda$ yields an orthonormal basis $V_\lambda \in \R^{n \times m_\lambda}$ such that:
+\begin{enumerate}[label=(\alph*),leftmargin=2em,itemsep=2pt]
+  \item Every column of $V_\lambda$ is supported inside a single $G$-orbit (at most $|\mathcal{O}_\ell|$ nonzeros, typically $1$--$6$ rather than $n \le 650$).
+  \item For every $G$-invariant symmetric matrix $T \in \R^{n \times n}$, the spectrum of $T$ equals the multiset union $\bigsqcup_\lambda \mathrm{spec}(V_\lambda^T T V_\lambda)^{(\times d_\lambda)}$; in particular, $T \succeq 0 \iff V_\lambda^T T V_\lambda \succeq 0$ for every $\lambda$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $\R^{\Omega} = \bigoplus_{\ell=1}^L \R^{\mathcal{O}_\ell}$ is an orthogonal decomposition into $G$-invariant submodules and both $Z$ and $Y$ lie in $\R[G]$, their actions preserve each $\R^{\mathcal{O}_\ell}$. By Schur's lemma, on every irreducible representation $W_\lambda$ of $G$, the central element $Z$ acts as a scalar $\zeta_\lambda I_{W_\lambda}$ independent of the orbit $\mathcal{O}_\ell$; generically, distinct real irreps have distinct $\zeta_\lambda$. Within the $\lambda$-isotypic component $\R^{\mathcal{O}_\ell}_\lambda \cong W_\lambda^{\oplus m_{\ell, \lambda}}$, the fixed symmetric element $Y \in \R[G]$ acts as $Y|_{W_\lambda} \otimes I_{m_{\ell, \lambda}}$. For any real-type irrep $W_\lambda$ of dimension $d_\lambda$, a generic symmetric $Y|_{W_\lambda}$ has $d_\lambda$ simple eigenvalues $\eta_1 < \dots < \eta_{d_\lambda}$ with $1$-dimensional eigenspaces $\R w_1, \dots, \R w_{d_\lambda} \subset W_\lambda$ that depend \emph{only} on $Y$ and $W_\lambda$, not on the orbit $\mathcal{O}_\ell$. Selecting the $\eta_1$-eigenspace inside each orbit therefore yields the exact $\eta_1$-slice $(\R w_1) \otimes \R^{m_{\ell, \lambda}}$ inside $\R^{\mathcal{O}_\ell}_\lambda$, whose orthogonal direct sum over $\ell = 1, \dots, L$ is the global $\eta_1$-slice $(\R w_1) \otimes \R^{m_\lambda}$ of the $\lambda$-isotypic component of $\R^\Omega$. By Wedderburn's theorem, every $G$-invariant symmetric $T$ acts as $I_{W_\lambda} \otimes T_\lambda$ on $W_\lambda \otimes \R^{m_\lambda}$, so $V_\lambda^T T V_\lambda = T_\lambda$ preserves the exact spectrum with multiplicity $d_\lambda$.
+\end{proof}
+
+Applying Proposition~\ref{prop:orbit-wedderburn} to Full Order~$9$ yields the \emph{exact same} minimal Wedderburn block dimensions ($443$ PSD blocks, $\max d = 133$, $\sum d^2 = 245{,}470$) while shrinking SDPA nonzeros **$53\times$**:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item Dense Wedderburn basis: $112{,}344{,}379$ nonzeros ($3.69\,\mathrm{GB}$ SDPA body).
+  \item Orbit-local sparse Wedderburn basis: \textbf{$2{,}135{,}508$ nonzeros ($68.1\,\mathrm{MB}$ SDPA body)}---specifically $188{,}092$ ($k=1$, $1$ block), $1{,}191{,}736$ ($k=3, m=6$, $7$ blocks), $693{,}400$ ($k=5, m=7$, $54$ blocks), and $62{,}280$ ($k=7, m=8$, $381$ blocks).
+\end{itemize}
+Spectral exactness on the largest $650$-dimensional $S_5$ block ($k=5, \tau = \overline{K_5}$, decomposing into $(m_r, d_r) \in \{(57,4),(1,4),(41,5),(13,5),(17,6),(46,1)\}$, $\sum m_r d_r = 650$) holds to maximum eigenvalue error $4.00 \times 10^{-14}$. Streaming the static $68.1\,\mathrm{MB}$ SOS body directly to disk keeps each \texttt{CSDP} worker at $118\,\mathrm{MB}$ peak RSS and completes one Full Order-$9$ solve in $358\text{--}519$ seconds on a $4$-core CPU.
+
+\section{Computational Results: Full Order-\texorpdfstring{$9$}{9} Benchmark and Exact Rational Order-\texorpdfstring{$7$}{7} Certificates}
+\label{sec:results}
+
+\subsection{Order Scaling (\texorpdfstring{$N = 6 \to 7 \to 8 \to 9$}{N = 6 to 9}) and Diminishing Returns}
+
+All floating-point Flag Algebra bounds reported below are \emph{dual-certified}: each \texttt{CSDP} dual block $Q_r$ is explicitly projected onto the PSD cone, dual cut and band-lift multipliers $w_i, \lambda_j \ge 0$ are verified to satisfy $\sum w_i = 1.000000000000$ and $\max_{G \in \G_N} \mathrm{LHS}(G) < -10^{-7}$, and every certificate is verified with zero violations across the $23$-graphon suite (in particular, never certifying any bound $< 0.04$ on a band containing $W_{C_5}$). Table~\ref{tab:scaling} summarizes the clean-room global progression across Orders $6$ through $9$.
+
+\begin{table}[htbp]
+\centering
+\caption{Clean-room single-root local-cut Flag Algebra global scaling across Orders $6$--$9$.}
+\label{tab:scaling}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$N$ & $|\G_N|$ & SOS Types & $\sum d^2$ & Global $D_2/n^2$ & Equiv.\ $n^2/c$ & $\Delta D_2$ & Peak $d(x^*)$ \\
+\midrule
+$6$ & $38$ & $10$ ($k{=}0,2,4$) & ${\approx}1{,}100$ & $0.046689$ & $n^2/21.418$ & baseline & ${\approx}0.280$ \\
+$7$ & $107$ & $18$ ($k{=}1,3,5$) & $4{,}139$ & $0.045531$ ($\frac{10}{219}$ exact $\Q$) & $n^2/21.963$ & $-0.001158$ & ${\approx}0.266$ \\
+$8$ & $410$ & $48$ ($k{=}0,2,4,6$) & $37{,}758$ & $0.044344$ & $n^2/22.551$ & $-0.001187$ & ${\approx}0.287$ \\
+\textbf{$9$} & $\mathbf{1{,}897}$ & $\mathbf{125}$ ($k{=}1,3,5,7$) & $\mathbf{245{,}470}$ & $\mathbf{0.043645}$ ($(0.043536,0.043645]$) & $\mathbf{n^2/22.912}$ & $\mathbf{-0.000699}$ & $\mathbf{0.269\text{--}0.280}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Two structural conclusions stand out immediately from Table~\ref{tab:scaling}:
+\begin{enumerate}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Sharp sublinear diminishing returns:} Although moving from Order~$8$ to Full Order~$9$ increases the number of basis graphs by $4.63\times$ ($410 \to 1{,}897$) and the Wedderburn PSD dimension squared by $6.50\times$ ($37{,}758 \to 245{,}470$), the marginal improvement in the global single-root local-cut bound drops nearly in half, from $-0.001187$ to $-0.000699$.
+  \item \textbf{Gap to $n^2/23.5$ and $n^2/25$:} Full Order-$9$ single-root local cuts converge tightly inside $(0.043536, 0.043645]$ ($n^2/22.97$ to $n^2/22.912$), remaining $+0.00109$ above the $0.042553$ ($n^2/23.5$) claimed in~\cite{BCL2021} and $+0.00365$ above $0.040000$ ($n^2/25$).
+\end{enumerate}
+
+\subsection{Complete Full Order-\texorpdfstring{$9$}{9} Numerical Benchmark}
+
+Table~\ref{tab:o9-full} presents our complete Full Order-$9$ benchmark across global, peak, and tail density intervals. Every solve returned \texttt{CSDP rc = 0}, $\min\lambda(Q) = 0.0$, $w_{\mathrm{sum}} = 1.000000000000$, and zero violations across all $23$ concrete graphons.
+
+\begin{table}[htbp]
+\centering
+\caption{Complete Full Order-$9$ Flag Algebra SDP benchmark ($|\G_9|=1{,}897$, all $125$ SOS types, $443$ orbit-sparse Wedderburn PSD blocks, per-root separation across all $172$ root types $k \le 7$).}
+\label{tab:o9-full}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Experiment & Band $d$ & Target $D_2$ & Cuts & $\gamma$ & $\max_G \mathrm{LHS}$ & $\min_{k=7} D_2$ & Cert? \\
+\midrule
+Global (vs $1/23.5$) & $[0, 1]$ & $0.042553$ & $999$ & $+8.95{\cdot}10^{-6}$ & $+8.97{\cdot}10^{-6}$ & $0.042638$ & No \\
+Global (lower bracket) & $[0, 1]$ & $0.043536$ & $1{,}025$ & $+1.63{\cdot}10^{-6}$ & $+1.69{\cdot}10^{-6}$ & $0.043547$ & No ($0$ new) \\
+\textbf{Global (certified)} & $\mathbf{[0, 1]}$ & $\mathbf{0.043645}$ & $\mathbf{1{,}021}$ & $\mathbf{-3.11{\cdot}10^{-6}}$ & $\mathbf{-3.04{\cdot}10^{-6}}$ & --- & \textbf{YES} \\
+Global (certified) & $[0, 1]$ & $0.043863$ & $1{,}021$ & $-2.29{\cdot}10^{-5}$ & $-2.29{\cdot}10^{-5}$ & --- & \textbf{YES} \\
+Peak region & $[0.275, 0.295]$ & $0.042553$ & $920$ & $+8.55{\cdot}10^{-6}$ & $+8.58{\cdot}10^{-6}$ & $0.042614$ & No \\
+Peak region & $[0.275, 0.295]$ & $0.041500$ & $953$ & $+1.39{\cdot}10^{-5}$ & $+1.39{\cdot}10^{-5}$ & $0.041588$ & No ($0$ new) \\
+Peak region & $[0.275, 0.295]$ & $0.040000$ & $985$ & $+2.13{\cdot}10^{-5}$ & $+2.13{\cdot}10^{-5}$ & $0.040203$ & No \\
+Lower tail & $[0.160, 0.2486]$ & $0.040000$ & $1{,}018$ & $+1.57{\cdot}10^{-5}$ & $+1.57{\cdot}10^{-5}$ & $0.040153$ & No \\
+Band lower edge & $[0.2486, 0.258]$ & $0.040000$ & $1{,}238$ & $+1.88{\cdot}10^{-5}$ & $+1.89{\cdot}10^{-5}$ & $0.040417$ & No \\
+Upper tail (std) & $[0.3197, 0.395]$ & $0.040000$ & $1{,}202$ & $+9.10{\cdot}10^{-6}$ & $+9.16{\cdot}10^{-6}$ & $0.040038$ & No \\
+\textbf{Upper tail (ind+deg)} & $\mathbf{[0.3197, 0.395]}$ & $\mathbf{0.040000}$ & $\mathbf{964}$ & $\mathbf{+1.80{\cdot}10^{-6}}$ & $\mathbf{+1.84{\cdot}10^{-6}}$ & $\mathbf{0.040009}$ & No ($5\times\downarrow$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the upper tail $[0.3197, 0.395]$, activating our native Order-$9$ global-maximizer inductive subset-deletion cuts (Theorem~\ref{thm:c4-cap}(i)) together with lifted pointwise degree bounds ($\delta \ge 4c^*, \Delta \le 1 - \sqrt{4c^*}$, Lemma~\ref{lem:pos-basic}(i)) cuts the feasibility slack $\gamma$ by a factor of \textbf{$5.0\times$}, from $+9.16 \times 10^{-6}$ down to $+1.84 \times 10^{-6}$ (bringing $\min_{k=7} D_2(x^*)$ to $0.040009$, only $9 \times 10^{-6}$ above $0.040000$). By contrast, on the near-regular mid-density peak $[0.275, 0.295]$, the dual extremizer remains firmly above $0.0425$.
+
+\subsection{Ablation of Auxiliary Flag Algebra Levers and Extremizer Anatomy}
+
+Before scaling to Full Order~$9$, we systematically benchmarked six auxiliary Flag Algebra extensions at Orders $5$--$8$ to determine whether any of them could bypass the order barrier. Table~\ref{tab:ablation} records their exact marginal gains.
+
+\begin{table}[htbp]
+\centering
+\caption{Quantitative ablation of auxiliary Flag Algebra levers at Orders $5$--$8$.}
+\label{tab:ablation}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.5cm}cccc@{}}
+\toprule
+Auxiliary Lever / Relaxation & Order $N$ & States & Result ($D_2/n^2$) & Gain vs Baseline \\
+\midrule
+$2$-colored optimal-bipartition FA ($1$-flip + hybrid) & $5$ / $6$ & $106$ / $538$ & $0.047684$ / $0.046525$ & $-0.000164$ ($14\times$ states) \\
+Putinar localizing SOS $\avg{(f_{\sigma,p}-\mu_0)v_\sigma v_\sigma^T}{\sigma} \succeq 0$ & $7$ / $8$ & $107$ / $410$ & ${\approx}0.0453$ / $\lambda_{\min}{=}{-}5.2{\cdot}10^{-6}$ & $\approx -0.0002$ \\
+Shm\"udgen cut products $\avg{(f_1-\mu_0)(f_2-\mu_0)}{\sigma} \ge 0$ & $8$ & $410$ & $0.000000$ on $x_8^*$ & $0.000000$ \\
+$2$-step degree-weighted local cuts ($k \le 4$) & $8$ & $410$ & $0.000000$ on $x_8^*$ & $0.000000$ \\
+Inductive subset-deletion + pointwise degree bounds & $7$ / $8$ & $107$ / $410$ & $2.0\text{--}4.4\times$ $\gamma$ drop (tails) & $-0.00005$ (peak) \\
+$p(C_4)$ split ($p(C_4) \le 0.036$, $[0.275, 0.290]$) & $8$ & $410$ & Branch A open at $0.0435$ & $< 0.0007$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inspecting the Order-$8$ core dual extremizer $x_8^*$ ($d = 0.28684$, nearly regular with $\operatorname{std}(\deg) = 0.0228$, $p(C_4) = 0.03580$, $p(P_4) = 0.14409$, $p(C_5) = 0.01381$, $p(K_{2,3}) = 0.02131$) reveals the precise combinatorial reason for this plateau. Table~\ref{tab:x8-loss} decomposes the optimal local-cut monochromatic loss on $x_8^*$ across root sizes $k = 0, \dots, 6$ between the nonempty profile region $U = \bigcup_{S \neq \emptyset} V_S$ and the blind spot $V_\emptyset$ (vertices with no neighbor in the root).
+
+\begin{table}[htbp]
+\centering
+\caption{Anatomy of optimal local-cut monochromatic loss on the Order-$8$ dual extremizer $x_8^*$ ($d = 0.28684$).}
+\label{tab:x8-loss}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Root size $k$ & Best local $D_2(x_8^*)$ & $\mu(V_\emptyset)$ & Loss in $U \times U$ & Loss in $U \times V_\emptyset$ & Loss in $V_\emptyset \times V_\emptyset$ \\
+\midrule
+$0$ & $0.071710$ & $1.0000$ & $0.00000$ & $0.00000$ & $0.07171$ \\
+$1$ & $0.057575$ & $0.7135$ & $0.00000$ & $0.01316$ & $0.04441$ \\
+$2$ & $0.045550$ & $0.5471$ & $0.01684$ & $0.00000$ & $0.02871$ \\
+$3$ & $0.045062$ & $0.3408$ & $0.01906$ & $0.01643$ & $0.00957$ \\
+$4$ & $0.044109$ & $0.2912$ & $0.01920$ & $0.01957$ & $0.00534$ \\
+$5$ & $0.043603$ & $0.1259$ & $0.02924$ & $0.01354$ & $0.00082$ \\
+$\mathbf{6}$ & $\mathbf{0.041160}$ & $\mathbf{0.0644}$ & $\mathbf{0.03557}$ & $\mathbf{0.00559}$ & $\mathbf{0.00000}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $k = 6$, the blind-spot internal loss $V_\emptyset \times V_\emptyset$ has already dropped to \textbf{$0.00000$}: $100\%$ of the remaining $0.04116$ monochromatic loss sits inside the nonempty profile graph $U \times U$ ($0.03557$) and cross-edges $U \times V_\emptyset$ ($0.00559$). In other words, the obstruction is not uncolored vertices missed by the root, but rather a quasi-random Ramsey-like moment vector whose low-order subgraph densities closely mimic \texttt{Ramsey36\_t0} ($d=0.2837, p(C_4)=0.0363, p(P_4)=0.1322, p(C_5)=0.0121$, true $D_2 = 0.02768$) and \texttt{Circ\_C21(3,4,5)} ($d=0.2857, p(C_4)=0.0369, p(P_4)=0.1322, p(C_5)=0.0117$, true $D_2 = 0.03401$), yet without a genuine global bipartition.
+
+\subsection{Zero-Float Exact Rational Order-\texorpdfstring{$7$}{7} \texorpdfstring{$LDL^T$}{LDL\textasciicircum T} Certificates}
+
+To provide unconditionally rigorous, solver-independent Flag Algebra proofs at Order~$7$, we reconstructed all $18$ full unreduced symmetric SOS matrices $Q_\tau$ ($k \in \{1, 3, 5\}$, $m \in \{4, 5, 6\}$), rounded all dual weights and matrix entries to exact rationals with denominator $10^6$ (and cut probabilities to denominator $10^3$), and verified exact positive semidefiniteness via rational $LDL^T$ elimination (zero negative pivots in \texttt{fractions.Fraction}) and strict negativity $\max_{G \in \G_7} \mathrm{LHS}(G) < 0$ using \emph{zero} floating-point arithmetic and \emph{zero} rounding error budget.
+
+\begin{theorem}[Exact rational Order-$7$ Flag Algebra certificates]
+\label{thm:o7-exact}
+For every finite triangle-free graph $G$ on $n \ge 1$ vertices with edge density $d = 2e(G)/n^2$:
+\begin{enumerate}[label=(\roman*),leftmargin=2em,itemsep=2pt]
+  \item Unconditionally for all $d \in [0, 1]$, $D_2(G) < \frac{10}{219} \approx 0.045662$ ($n^2/21.9$).
+  \item Whenever $d \in [\frac{1}{10}, \frac{39}{200}] = [0.100, 0.195]$, $D_2(G) < \frac{1}{25} = 0.04$.
+  \item Whenever $d \in [\frac{37}{100}, \frac{79}{200}] = [0.370, 0.395]$, $D_2(G) < \frac{1}{25} = 0.04$.
+\end{enumerate}
+\end{theorem}
+
+All three certificates (totaling $101\,\mathrm{KB}$ compressed alongside the exact integer Order-$7$ basis and tensor archive) are summarized in Table~\ref{tab:o7-certs} and verify from scratch in under $0.5$ seconds via \texttt{scripts/verify\_order7\_rational\_certs.py} using only Python~3's standard library.
+
+\begin{table}[htbp]
+\centering
+\caption{Zero-float exact rational Order-$7$ $LDL^T$ certificates archived in \texttt{certificates/}.}
+\label{tab:o7-certs}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Certificate File & Band $d$ & Bound $D_2$ & Size & Cuts & Lifts & $LDL^T$ & $\max_G \mathrm{LHS}$ \\
+\midrule
+\texttt{cert\_o7\_global\_10\_219.json.gz} & $[0, 1]$ & $10/219$ & $7.8\,\mathrm{KB}$ & $7$ & $0$ & $18/18$ & $-8.451{\cdot}10^{-5}$ \\
+\texttt{cert\_o7\_lower\_tail\_1\_25.json.gz} & $[1/10, 39/200]$ & $1/25$ & $8.5\,\mathrm{KB}$ & $6$ & $18$ & $18/18$ & $-2.416{\cdot}10^{-4}$ \\
+\texttt{cert\_o7\_upper\_tail\_1\_25.json.gz} & $[37/100, 79/200]$ & $1/25$ & $7.6\,\mathrm{KB}$ & $3$ & $3$ & $18/18$ & $-5.958{\cdot}10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion, Reproducibility, and Provenance Statement}
+\label{sec:discussion}
+
+Both halves of our investigation converge on the same structural core. Across our $>55$-graph adversarial benchmark, every real triangle-free graph in $(0.2486, 0.3197)$ satisfies $D_2 \le 8/225 \approx 0.035556$, leaving a wide margin below $0.040000$. Yet the gap between $0.03556$ and the Full Order-$9$ bound $0.043645$ reflects a deep dual obstruction:
+\begin{itemize}[leftmargin=2em,itemsep=2pt]
+  \item \textbf{Finite-order local-cut Flag Algebras} cannot distinguish genuine Ramsey-like mid-density graphs (Clebsch, Kalbfleisch, \texttt{Circ\_C21}, $R(3,6)-1$) from quasi-random moment vectors with $p(C_4) \approx 0.036$, and exhibit sharp sublinear diminishing returns ($-0.00116 \to -0.00119 \to -0.00070$ across Orders $6 \to 7 \to 8 \to 9$).
+  \item \textbf{Standard non-Flag-Algebra global paradigms}---monochromatic $N(v)$ and maximum-independent-set oracles, opposite-side edge-neighborhood oracles, $k$-flip local Max-Cut optimality ($k \le 3$), spectral/equivariant GW hyperplane rounding, trace-identity spectral ceilings, and $\delta > n/3$ or smooth-envelope deletion induction---all break down provably inside $(0.2486, 0.3197)$, with Clebsch alone refuting four of them.
+\end{itemize}
+Closing $(0.2486, 0.3197)$ therefore appears to require a genuinely new structural theorem separating genuine triangle-free graphs of density $d \approx 0.27\text{--}0.31$ from pseudo-random spectra beyond cubic trace identities (analogous to higher-order Krein or spectral-gap constraints), or a non-single-root coupled cut formulation in Flag Algebras.
+
+\subsection{Reproducibility and Companion Repository}
+
+All code, data, exact rational Order-$7$ certificates, and Order-$9$ benchmark drivers are publicly archived at \url{https://github.com/xccElephant/erdos23-barriers-order9}. On any standard Python~3 installation (zero third-party dependencies), all six barrier theorems, positive structural reductions, and all three exact rational Order-$7$ $LDL^T$ certificates verify in under $1$ second via:
+\begin{verbatim}
+sha256sum -c SHA256SUMS.txt
+python3 scripts/verify_barriers.py
+python3 scripts/verify_order7_rational_certs.py
+\end{verbatim}
+To reproduce the C++ exact integer Order-$8$/Order-$9$ builders, the $53\times$ orbit-local sparse Wedderburn reduction ($443$ PSD blocks, $2{,}135{,}508$ nonzeros, $68.1\,\mathrm{MB}$), and PSD verification across all $23$ concrete graphons ($\approx 60\text{--}80\,\mathrm{s}$, requiring \texttt{g++}, \texttt{nauty-geng}, \texttt{numpy}, \texttt{scipy}) or the Full Order-$9$ \texttt{CSDP} global certification ($D_2 \le 0.043645$, requiring \texttt{csdp}):
+\begin{verbatim}
+python3 scripts/run_order9_benchmark.py --prep-only
+python3 scripts/run_order9_benchmark.py --global-cert
+\end{verbatim}
+
+\subsection*{Provenance Statement}
+
+AI-assisted coding and mathematical reasoning tools assisted with the adversarial search, Flag Algebra semidefinite programming engineering, orbit-local Wedderburn implementation, and manuscript preparation under the direction and review of the author. In accordance with rigorous mathematical standards, no theorem in this paper relies on any AI system: Theorems~\ref{thm:b1}--\ref{thm:b6} and~\ref{thm:c4-cap} are accompanied by complete mathematical proofs and zero-dependency exact verification scripts; Theorem~\ref{thm:o7-exact} rests exclusively on self-contained exact rational $LDL^T$ certificates verified with zero floating-point tolerance in pure Python; and all Full Order-$9$ numerical benchmarks are independently reproducible from the clean-room open-source C++/Python pipeline in the companion repository.
+
+\begin{thebibliography}{99}
+
+\bibitem{BCL2021}
+J.~Balogh, F.~C.~Clemen, and B.~Lidick\'y,
+Max cuts in triangle-free graphs,
+\emph{Extended Abstracts EuroComb 2021} (Trends in Mathematics, vol.~14, Birkh\"auser, 2021), 509--514; \texttt{arXiv:2103.14179}.
+
+\bibitem{Borchers1999}
+B.~Borchers,
+CSDP, a C library for semidefinite programming,
+\emph{Optimization Methods and Software} \textbf{11} (1999), 613--623.
+
+\bibitem{BrandtThomasse2005}
+S.~Brandt and S.~Thomass\'e,
+Dense triangle-free graphs are four-colorable: a solution to the Erd\H{o}s--Simonovits problem,
+preprint (2005).
+
+\bibitem{Erdos1975}
+P.~Erd\H{o}s,
+Problems and results in graph theory and combinatorial analysis,
+\emph{Proceedings of the Fifth British Combinatorial Conference} (Aberdeen, 1975), Congressus Numerantium \textbf{XV} (1976), 169--192.
+
+\bibitem{EFPS1988}
+P.~Erd\H{o}s, R.~Faudree, J.~Pach, and J.~Spencer,
+How to make a graph bipartite,
+\emph{Journal of Combinatorial Theory, Series B} \textbf{45} (1988), 86--98.
+
+\bibitem{FeigeLangberg2006}
+U.~Feige and M.~Langberg,
+The $\mathrm{RPR}^2$ rounding technique for semidefinite programs,
+\emph{Journal of Algorithms} \textbf{60} (2006), 1--23.
+
+\bibitem{GW1995}
+M.~X.~Goemans and D.~P.~Williamson,
+Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming,
+\emph{Journal of the ACM} \textbf{42} (1995), 1115--1145.
+
+\bibitem{HHKNR2013}
+H.~Hatami, J.~Hladk\'y, D.~Kr\'al', S.~Norine, and A.~Razborov,
+On the number of pentagons in triangle-free graphs,
+\emph{Journal of Combinatorial Theory, Series A} \textbf{120} (2013), 722--732.
+
+\bibitem{Jin1995}
+G.~Jin,
+Triangle-free four-chromatic graphs,
+\emph{Discrete Mathematics} \textbf{145} (1995), 151--170.
+
+\bibitem{Luczak2006}
+T.~\L{}uczak,
+On the structure of triangle-free graphs of large minimum degree,
+\emph{Combinatorica} \textbf{26} (2006), 489--493.
+
+\bibitem{McKayPiperno2014}
+B.~D.~McKay and A.~Piperno,
+Practical graph isomorphism, II,
+\emph{Journal of Symbolic Computation} \textbf{60} (2014), 94--112.
+
+\bibitem{NorinYepremyan2017}
+S.~Norin and L.~Yepremyan,
+Tur\'an numbers of generalized triangles,
+\emph{Journal of Combinatorial Theory, Series A} \textbf{146} (2017), 312--343; see also S.~Norin and L.~Yepremyan, \emph{Making dense triangle-free graphs bipartite}, \texttt{arXiv:1505.05988}.
+
+\bibitem{Razborov2007}
+A.~A.~Razborov,
+Flag algebras,
+\emph{Journal of Symbolic Logic} \textbf{72} (2007), 1239--1282.
+
+\bibitem{Sudakov2007}
+B.~Sudakov,
+Making a $K_4$-free graph bipartite,
+\emph{Combinatorica} \textbf{27} (2007), 509--518.
+
+\end{thebibliography}
+
+\end{document}

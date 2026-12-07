@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+build_cache/
+*.bin
+*.dat-s
+*.pkl
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+.DS_Store

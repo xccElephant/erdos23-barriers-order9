@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use these barrier verifiers, exact rational certificates, or order-9 Flag Algebra benchmark scripts, please cite this work as below."
+type: software
+title: "Mid-Density Structural Barriers and a Reproducible Full Order-9 Flag Algebra Benchmark for Erdos Problem #23"
+version: 1.0.0
+date-released: 2026-12-07
+license: MIT
+repository-code: "https://github.com/xccElephant/erdos23-barriers-order9"
+authors:
+  - family-names: Xiang
+    given-names: Chucheng
+    email: xcc2020@mail.ustc.edu.cn
+    orcid: "https://orcid.org/0009-0000-3310-5528"
+keywords:
+  - Erdos Problem 23
+  - triangle-free graphs
+  - Max-Cut
+  - Clebsch graph
+  - flag algebras
+  - Wedderburn reduction
+  - exact rational certificates
+  - semidefinite programming

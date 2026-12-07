@@ -1,0 +1,59 @@
+{
+  "title": "Mid-Density Structural Barriers and a Reproducible Full Order-9 Flag Algebra Benchmark for Erdos Problem #23",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-07",
+  "creators": [
+    {
+      "name": "Xiang, Chucheng",
+      "orcid": "0009-0000-3310-5528"
+    }
+  ],
+  "description": "Preprint, machine-verified non-Flag-Algebra barrier verifiers, exact rational order-7 LDL^T certificates, and open reproducible Full Order-9 Flag Algebra SDP benchmark for Erdos Problem #23 (making triangle-free graphs bipartite by deleting at most n^2/25 edges). Explicitly does not prove n^2/25 and does not beat Balogh-Clemen-Lidicky (EuroComb 2021, arXiv:2103.14179)'s claimed n^2/23.5; contributes (1) six exact non-Flag-Algebra barrier theorems on the unclosed mid-density band d in (0.2486, 0.3197) — with the 16-vertex Clebsch graph srg(16,5,0,2) alone refuting four paradigms — plus a sharpened inductive edge-neighborhood p(C4) bound; (2) the first open, clean-room, fully reproducible Full Order-9 Flag Algebra benchmark (1,897 graphs, all 125 SOS types, 443 PSD blocks) via a 53x orbit-local sparse exact Wedderburn reduction (112.3M -> 2.135M nonzeros, 3.69 GB -> 68.1 MB), certifying D2 <= 0.043645*n^2 (n^2/22.912) with exact global optimum in (0.043536, 0.043645]; and (3) three zero-float exact rational order-7 LDL^T certificates (global 10/219 and two tails at 1/25) verifiable in under 0.5 seconds in pure Python 3 standard library.",
+  "keywords": [
+    "Erdos Problem 23",
+    "triangle-free graphs",
+    "Max-Cut",
+    "bipartization",
+    "Clebsch graph",
+    "flag algebras",
+    "Wedderburn reduction",
+    "exact rational certificates",
+    "semidefinite programming",
+    "extremal combinatorics"
+  ],
+  "subjects": [
+    {
+      "term": "Combinatorics (math.CO)",
+      "identifier": "https://arxiv.org/list/math.CO/recent",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 05C35: Extremal problems in graph theory",
+      "identifier": "https://zbmath.org/classification/?q=05C35",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 05C50: Graphs and linear algebra (matrices, eigenvalues, etc.)",
+      "identifier": "https://zbmath.org/classification/?q=05C50",
+      "scheme": "url"
+    },
+    {
+      "term": "MSC 90C22: Semidefinite programming",
+      "identifier": "https://zbmath.org/classification/?q=90C22",
+      "scheme": "url"
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "language": "eng",
+  "version": "1.0.0",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/xccElephant/erdos23-barriers-order9",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    }
+  ],
+  "notes": "AI-assisted coding and mathematical reasoning tools assisted with adversarial search, SDP engineering, and manuscript preparation under human direction and review; all mathematical claims rest exclusively on complete proofs, zero-dependency pure-Python rational verifiers, and the open reproducible C++/Python pipeline."
+}
