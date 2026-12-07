@@ -6,8 +6,15 @@ version: 1.0.0
 date-released: 2026-12-07
 license: MIT
 repository-code: "https://github.com/xccElephant/erdos23-barriers-order9"
-url: "https://aixiv.online/abs/2612.02564"
+doi: "10.5281/zenodo.24947322"
+url: "https://doi.org/10.5281/zenodo.24947322"
 identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24947322"
+    description: "Zenodo archival Version DOI (v1.0.0)"
+  - type: doi
+    value: "10.5281/zenodo.24947321"
+    description: "Zenodo Concept DOI (all versions)"
   - type: url
     value: "https://aixiv.online/abs/2612.02564"
     description: "aiXiv preprint (aiXiv:2612.02564)"
