@@ -2,7 +2,7 @@
 
 **Author:** Chucheng Xiang (`xcc2020@mail.ustc.edu.cn`, ORCID: [`0009-0000-3310-5528`](https://orcid.org/0009-0000-3310-5528))  
 **Zenodo DOI:** [`doi:10.5281/zenodo.24947322`](https://doi.org/10.5281/zenodo.24947322) (Concept DOI: [`10.5281/zenodo.24947321`](https://doi.org/10.5281/zenodo.24947321) · [Zenodo Record `24947322`](https://zenodo.org/records/24947322))  
-**Preprint:** [`aiXiv:2612.02564`](https://aixiv.online/abs/2612.02564) · [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex))  
+**Preprint:** [`aiXiv:2612.02564`](https://aixiv.online/abs/2612.02564) · [`hexagon:2612.00911`](https://hexagonmath.org/2612.00911v1) · [`paper/paper.pdf`](paper/paper.pdf) ([LaTeX source](paper/paper.tex))  
 **Repository:** `https://github.com/xccElephant/erdos23-barriers-order9` *(Release [`v1.0.0`](https://github.com/xccElephant/erdos23-barriers-order9/releases/tag/v1.0.0))*
 
 ---
@@ -102,7 +102,8 @@ See [`CITATION.cff`](CITATION.cff) or cite:
   year         = {2026},
   month        = dec,
   howpublished = {\url{https://github.com/xccElephant/erdos23-barriers-order9}},
-  note         = {Preprint and reproducible verification bundle, v1.0.0}
+  doi          = {10.5281/zenodo.24947322},
+  note         = {Preprint and reproducible verification bundle, v1.0.0; aiXiv:2612.02564; hexagon:2612.00911}
 }
 ```
 
