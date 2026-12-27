@@ -1,4 +1,4 @@
-name: Verify Barriers, Exact Order-7 Certificates, and C++ Builders
+name: Verify Barriers, Exact Order-7 Certificates, Regressions, and C++ Builders
 
 on:
   push:
@@ -20,11 +20,14 @@ jobs:
       - name: Verify SHA-256 checksums
         run: sha256sum -c SHA256SUMS.txt
 
-      - name: Verify all 6 non-FA barrier theorems and positive reductions (stdlib only)
-        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_barriers.py
+      - name: Verify all 6 non-FA barrier theorems and positive reductions (stdlib only, -I -O)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -I -O scripts/verify_barriers.py
 
-      - name: Verify all 3 exact rational Order-7 LDL^T certificates (stdlib only)
-        run: PYTHONDONTWRITEBYTECODE=1 python3 scripts/verify_order7_rational_certs.py
+      - name: Verify all 3 exact rational Order-7 LDL^T certificates from first principles (stdlib only, -I -O)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -I -O scripts/verify_order7_rational_certs.py
+
+      - name: Run Order-7 verifier positive & negative regression suite (stdlib only, -I -O)
+        run: PYTHONDONTWRITEBYTECODE=1 python3 -I -O scripts/test_order7_verifier_regression.py
 
   verify-order9-pipeline:
     runs-on: ubuntu-latest

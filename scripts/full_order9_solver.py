@@ -487,6 +487,7 @@ class FullOrder9Solver:
             static_rows.extend([(f"L8_{nm}", r @ self.Pi98) for nm, r in deg8])
 
         last_res = None
+        history: list[dict] = []
         for rnd in range(max_rounds):
             cut_rows = []
             row_meta = []
@@ -499,22 +500,38 @@ class FullOrder9Solver:
                 row_meta.append((rkey, raw))
 
             res = self.solve_csdp_full9(static_rows, cut_rows)
+            res["numerical_pass"] = res["certified"]
             last_res = res
             de_x = float(np.dot(self.d9["d_edge"], res["x"])) if res["x"] is not None else -1.0
+            rnd_rec = {
+                "round": rnd,
+                "cuts": len(cut_rows),
+                "rc": int(res["status"]),
+                "gamma": float(res["gamma"]),
+                "cert_max": float(res["cert_max"]),
+                "min_q_eig": float(res["min_q_eig"]),
+                "numerical_pass": bool(res["certified"]),
+                "d_edge": de_x,
+                "dt_csdp": float(res["dt_csdp"]),
+                "added_cuts": 0,
+                "min_k7_d2": None,
+            }
+            history.append(rnd_rec)
             if verbose:
                 print(
                     f"  [{label} D2={0.5*mu0:.5f} rnd {rnd}] cuts={len(cut_rows):4d} rc={res['status']} "
                     f"gamma={res['gamma']:+.7f} cert_max={res['cert_max']:+.2e} minQ={res['min_q_eig']:+.1e} "
-                    f"CERT={res['certified']} d_edge={de_x:.5f} ({res['dt_csdp']:.1f}s)",
+                    f"NUM_PASS={res['certified']} d_edge={de_x:.5f} ({res['dt_csdp']:.1f}s)",
                     flush=True,
                 )
             if res["certified"]:
                 if mu0 <= 0.08 + 1e-12 and (band is None or (band[0] <= 0.40 <= band[1])):
-                    raise AssertionError(f"BUG: certified mu0={mu0} on band {band} containing W_C5!")
+                    raise AssertionError(f"BUG: numerical pass at mu0={mu0} on band {band} containing W_C5!")
                 for it in self.suite23:
                     if band is None or (band[0] - 1e-12 <= float(it["d_edge"]) <= band[1] + 1e-12):
                         if not use_ind and not use_deg:
                             assert 0.5 * mu0 >= float(it["D2"]) - 1e-9
+                res["history"] = history
                 return res
             if res["x"] is None:
                 break
@@ -567,8 +584,12 @@ class FullOrder9Solver:
                         cut_bank.append((f"pr9_L8_k{k}_{ti}_{len(cut_bank)}", ("L8", k, ti), "L8", ct8, bp, None, f9, ps9, sc))
                         added += 1
 
+            rnd_rec["added_cuts"] = added
+            rnd_rec["min_k7_d2"] = float(min_k7_d2)
             if verbose:
                 print(f"    per-root sep added {added} cuts (min k=7 D2 on x_cur = {min_k7_d2:.6f})", flush=True)
             if added == 0:
                 break
+        if last_res is not None:
+            last_res["history"] = history
         return last_res
