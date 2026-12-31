@@ -2,16 +2,16 @@ cff-version: 1.2.0
 message: "If you use these barrier verifiers, exact rational certificates, or order-9 Flag Algebra benchmark scripts, please cite this work as below."
 type: software
 title: "Mid-Density Structural Barriers and a Reproducible Full Order-9 Flag Algebra Benchmark for Erdos Problem #23"
-version: 2.0.0
-date-released: 2026-12-27
+version: 2.1.0
+date-released: 2026-12-31
 license: MIT
 repository-code: "https://github.com/xccElephant/erdos23-barriers-order9"
-doi: "10.5281/zenodo.24947322"
-url: "https://doi.org/10.5281/zenodo.24947322"
+doi: "10.5281/zenodo.25828208"
+url: "https://doi.org/10.5281/zenodo.25828208"
 identifiers:
   - type: doi
-    value: "10.5281/zenodo.24947322"
-    description: "Zenodo archival Version DOI (v1.0.0)"
+    value: "10.5281/zenodo.25828208"
+    description: "Zenodo archival Version DOI (v2.1.0)"
   - type: doi
     value: "10.5281/zenodo.24947321"
     description: "Zenodo Concept DOI (all versions)"
@@ -19,8 +19,8 @@ identifiers:
     value: "https://aixiv.online/abs/2612.02564"
     description: "aiXiv preprint (aiXiv:2612.02564)"
   - type: url
-    value: "https://hexagonmath.org/2612.00911v1"
-    description: "Hexagon preprint (hexagon:2612.00911v1)"
+    value: "https://hexagonmath.org/2612.00911v2"
+    description: "Hexagon preprint (hexagon:2612.00911v2)"
 authors:
   - family-names: Xiang
     given-names: Chucheng

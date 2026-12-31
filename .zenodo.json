@@ -2,14 +2,14 @@
   "title": "Mid-Density Structural Barriers and a Reproducible Full Order-9 Flag Algebra Benchmark for Erdos Problem #23",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "publication_date": "2026-12-27",
+  "publication_date": "2026-12-31",
   "creators": [
     {
       "name": "Xiang, Chucheng",
       "orcid": "0009-0000-3310-5528"
     }
   ],
-  "description": "Preprint, machine-verified non-Flag-Algebra barrier verifiers, first-principles exact rational order-7 LDL^T certificates, negative regression tests, and open reproducible Full Order-9 numerical Flag Algebra SDP benchmark for Erdos Problem #23 (making triangle-free graphs bipartite by deleting at most n^2/25 edges). Explicitly does not prove D2 <= 1/25 and does not beat Balogh-Clemen-Lidicky (EuroComb 2021, arXiv:2103.14179)'s claimed D2 <= 1/23.5; contributes (1) six exact non-Flag-Algebra barrier theorems on the unclosed mid-density band d in (0.2486, 0.3197) — with the 16-vertex Clebsch graph srg(16,5,0,2) alone refuting four paradigms — plus a sharpened inductive edge-neighborhood p(C4) bound for a.e. d-regular {0,1}-valued global maximizers; (2) three zero-float exact rational order-7 LDL^T certificates (global D2 < 10/219 and two tails at D2 < 1/25) verified in ~1.5 seconds in pure Python 3 standard library by independently reconstructing all base tensors from first principles; and (3) an open, clean-room Full Order-9 numerical Flag Algebra benchmark (1,897 graphs, all 125 SOS types, 443 PSD blocks) via a 53x orbit-local sparse Wedderburn reduction (112.3M -> 2.135M nonzeros, 3.69 GB -> 68.0 MB), passing its float64 dual-residual check at D2 <= 0.043645 (approx n^2/22.912 edges) while leaving 0.043536 numerically unclosed (strictly distinguished from the exact rational order-7 proofs).",
+  "description": "Preprint (22 pages, synced with hexagon:2612.00911v2), barrier verification scripts, first-principles exact rational order-7 LDL^T certificates, negative regression tests, and open reproducible Full Order-9 numerical Flag Algebra SDP benchmark for Erdos Problem #23 (making triangle-free graphs bipartite by deleting at most n^2/25 edges). Explicitly does not prove D2 <= 1/25 and does not beat Balogh-Clemen-Lidicky (EuroComb 2021, arXiv:2103.14179)'s claimed D2 <= 1/23.5; contributes: (1) six non-Flag-Algebra barrier theorems (Theorems 3.1 to 3.6) on the unclosed mid-density band d in (0.2486, 0.3197), showing that the 16-vertex Clebsch graph srg(16,5,0,2) refutes cut rules (1), (2), (4), and k-flip local search for k <= 2 (while every 3-flip-stable cut of the 16-vertex Clebsch graph is globally optimal with 8 edges) and its balanced blow-ups G_Cl[t] (starting at the 32-vertex blow-up G_Cl[2] for k = 3) extend the local-search obstruction to every fixed k, plus a sharpened inductive edge-neighborhood p(C4) bound for a.e. d-regular {0,1}-valued global maximizers with comparisons to the October 17, 2026 Erdos Problems Research Wiki notes; (2) three zero-float exact rational order-7 LDL^T certificates (global D2 < 10/219 and two tails at D2 < 1/25) verified in ~1.5 seconds in pure Python 3 standard library by independently reconstructing all base tensors from first principles; and (3) an open, clean-room Full Order-9 numerical Flag Algebra benchmark (1,897 graphs, all 125 SOS types, 443 PSD blocks) via a 53x orbit-local sparse Wedderburn reduction (112.3M to 2.135M nonzeros, 3.69 GB to 68.0 MB), passing its float64 dual-residual check at D2 <= 0.043645 (approx n^2/22.912 edges) while leaving 0.043536 numerically unclosed (strictly distinguished from the exact rational order-7 proofs).",
   "keywords": [
     "Erdos Problem 23",
     "triangle-free graphs",
@@ -47,7 +47,7 @@
   "license": "MIT",
   "access_right": "open",
   "language": "eng",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "related_identifiers": [
     {
       "identifier": "https://github.com/xccElephant/erdos23-barriers-order9",
@@ -55,5 +55,5 @@
       "scheme": "url"
     }
   ],
-  "notes": "All formal mathematical results rest exclusively on complete proofs, zero-dependency pure-Python first-principles rational verifiers with negative regression tests, and the open reproducible C++/Python numerical pipeline."
+  "notes": "Version 2.1.0 (synced with published hexagon:2612.00911v2): clarifies 16-vertex Clebsch vs balanced blow-ups G_Cl[t] for 3-flip local search, distinguishes exact integer/rational checks from float64 numerical evaluations in scripts/verify_barriers.py, and adds Remarks 3.2 and 4.2 comparing with the October 17, 2026 Erdos Problems Research Wiki notes."
 }
